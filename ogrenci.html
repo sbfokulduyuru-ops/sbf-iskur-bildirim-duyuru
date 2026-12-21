@@ -241,11 +241,12 @@
     const NTFY_DUYURU_KANAL = "Sbf_iskur_9x7k_duyuru";
     const NTFY_OGR_ON_EK = "Sbf_iskur_9x7k_ogr_";
 
-    // CORS hatası vermeyen POST gönderim fonksiyonu
-    function ntfyPost(kanal, mesaj) {
+    // CORS hatası vermeyen POST gönderimi (ntfy.sh)
+    function ntfyGonder(kanal, mesaj) {
       return fetch(`https://ntfy.sh/${kanal}`, {
         method: "POST",
         mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
         body: mesaj
       });
     }
@@ -343,8 +344,8 @@
         ` (${saatStr})`;
 
       Promise.all([
-        ntfyPost(NTFY_DURUM_KANAL, jsonVeri),
-        ntfyPost(NTFY_ADMIN_BILDIRIM, ozetMetin)
+        ntfyGonder(NTFY_DURUM_KANAL, jsonVeri),
+        ntfyGonder(NTFY_ADMIN_BILDIRIM, ozetMetin)
       ])
         .then(() => {
           mesaj.className = "basarili";
@@ -419,12 +420,12 @@
       document.getElementById("adminNotKutu").style.display = "none";
       document.getElementById("canRozet").style.display = "none";
       const okunduJson = JSON.stringify({ tip: "not_okundu", no: no, saat: saatStr });
-      ntfyPost(NTFY_DURUM_KANAL, okunduJson);
+      ntfyGonder(NTFY_DURUM_KANAL, okunduJson);
     }
 
     notKontrolEt();
-    // 429 hız sınırına takılmamak için 20 saniyede bir kontrol et
-    setInterval(notKontrolEt, 20000);
+    // 429 hız sınırını önlemek için 25 saniyede bir kontrol
+    setInterval(notKontrolEt, 25000);
   </script>
 </body>
 </html>
