@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="referrer" content="no-referrer">
   <title>SBF İŞKUR BİLDİRİM & DUYURU PANELİ</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
@@ -14,7 +13,6 @@
 
     .kapsayici { width: 100%; max-width: 480px; }
 
-    /* Üst Bar */
     .ust-bar {
       background: #0b4f8a; color: #fff; padding: 14px 18px; border-radius: 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -40,7 +38,6 @@
     }
     .can-salla { animation: salla 0.65s ease-in-out 2; background: #b91c1c; }
 
-    /* Yönetici Not Kartı */
     #adminNotKutu {
       display: none; background: #fffbeb; border: 1px solid #fcd34d;
       border-left: 5px solid #d97706; color: #78350f;
@@ -55,7 +52,6 @@
     }
     .okudum-btn:hover { background: #b45309; }
 
-    /* Ana Beyaz Kart */
     .kart {
       background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
       padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
@@ -85,7 +81,6 @@
     .hatirla-satir input { width: 16px; height: 16px; margin: 0; accent-color: #0b4f8a; cursor: pointer; }
     .hatirla-satir label { cursor: pointer; }
 
-    /* 2x2 Sade Durum Butonları */
     .durum-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
     }
@@ -110,7 +105,6 @@
     .btn-cikis { background: #f8fafc; color: #334155; border-color: #cbd5e1; }
     .btn-cikis:hover { background: #e2e8f0; }
 
-    /* Detay Kutusu */
     .detay-kutu {
       display: none; margin-top: 14px; padding: 14px;
       background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
@@ -139,7 +133,6 @@
     .gonder-btn.ders { background: #dc2626; }
     .gonder-btn.diger { background: #d97706; }
 
-    /* Durum Mesajı */
     #mesaj {
       display: none; margin-top: 14px; padding: 11px 13px; border-radius: 10px;
       font-size: 13.5px; font-weight: 600; text-align: center;
@@ -235,21 +228,14 @@
     <div class="footer">© 2026 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.</div>
   </div>
 
-  <script>
-    const NTFY_ADMIN_BILDIRIM = "Sbf_iskur_9x7k_anlikbildirim";
-    const NTFY_DURUM_KANAL = "Sbf_iskur_9x7k_durum";
-    const NTFY_DUYURU_KANAL = "Sbf_iskur_9x7k_duyuru";
-    const NTFY_OGR_ON_EK = "Sbf_iskur_9x7k_ogr_";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // CORS hatası vermeyen POST gönderimi (ntfy.sh)
-    function ntfyGonder(kanal, mesaj) {
-      return fetch(`https://ntfy.sh/${kanal}`, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
-        body: mesaj
-      });
-    }
+    const FIREBASE_DB_URL = "https://sbf-iskur-bildirim-duyuru-default-rtdb.europe-west1.firebasedatabase.app";
+
+    const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
+    const db = getDatabase(app);
 
     const ogrenciler = [
       [1, "Ahmet Asaf KAYA"], [2, "Azat CÖMERT"], [3, "Ceren KALKAN"], [4, "Damla GÜLPINAR"],
@@ -266,7 +252,7 @@
       [45, "Zeynep Sena KAYA"]
     ];
 
-    let aktifTip = "Ders", sonCalinanNot = "", okunmamisVar = false, aktifNotId = "";
+    let aktifTip = "Ders", sonCalinanId = "", okunmamisVar = false, notDinleyiciUnsub = null;
     const select = document.getElementById("ogrenciSec");
     const beniHatirla = document.getElementById("beniHatirla");
 
@@ -292,38 +278,73 @@
       }
     }
 
-    function ogrenciFiltrele() {
+    window.ogrenciFiltrele = function() {
       listeyiDoldur(document.getElementById("ogrenciAra").value);
+      notlariDinle();
+    };
+
+    function notlariDinle() {
+      if (notDinleyiciUnsub) { notDinleyiciUnsub(); notDinleyiciUnsub = null; }
+      if (!select.value) return;
+      const no = String(select.value);
+
+      notDinleyiciUnsub = onValue(ref(db, `notlar/${no}`), (snapshot) => {
+        const not = snapshot.val();
+        const kutu = document.getElementById("adminNotKutu");
+        const rozet = document.getElementById("canRozet");
+        const canBtn = document.getElementById("canBtn");
+
+        if (not && not.metin && not.okundu === "Hayır") {
+          okunmamisVar = true;
+          document.getElementById("adminNotSaat").textContent = not.saat || "";
+          document.getElementById("adminNotMetin").textContent = not.metin;
+          kutu.style.display = "block";
+          rozet.textContent = "1";
+          rozet.style.display = "flex";
+
+          if (not.id !== sonCalinanId) {
+            sonCalinanId = not.id;
+            if (navigator.vibrate) navigator.vibrate([180, 100, 180]);
+            canBtn.classList.remove("can-salla"); void canBtn.offsetWidth; canBtn.classList.add("can-salla");
+          }
+        } else {
+          okunmamisVar = false;
+          kutu.style.display = "none";
+          rozet.style.display = "none";
+        }
+      });
     }
 
     listeyiDoldur();
     const kayitliNo = localStorage.getItem("sbf_ogrenci_no");
     if (kayitliNo) select.value = kayitliNo;
+    notlariDinle();
 
     select.addEventListener("change", () => {
       if (beniHatirla.checked && select.value) localStorage.setItem("sbf_ogrenci_no", select.value);
-      sonCalinanNot = ""; notKontrolEt();
+      sonCalinanId = "";
+      notlariDinle();
     });
 
-    function hazirSec(m) { document.getElementById("aciklama").value = m; }
+    window.hazirSec = function(m) { document.getElementById("aciklama").value = m; };
 
-    function kutuAc(tip) {
+    window.kutuAc = function(tip) {
       aktifTip = tip;
       document.getElementById("detayKutu").style.display = "block";
       document.getElementById("detayBaslikMetin").textContent =
         tip === "Ders" ? "🔴 Ders / Toplantı Detayı" : "🟡 Etkinlik / Müsabaka / İzin Detayı";
       document.getElementById("onayBtn").className = tip === "Ders" ? "gonder-btn ders" : "gonder-btn diger";
-    }
+    };
 
-    function detayliGonder() {
+    window.detayliGonder = function() {
       let yer = document.getElementById("yerSec").value;
       if (yer === "Diğer") yer = document.getElementById("digerYer").value.trim() || "Diğer";
       const detay = document.getElementById("aciklama").value.trim() || "-";
       document.getElementById("detayKutu").style.display = "none";
-      gonder(aktifTip, yer, detay);
-    }
+      window.gonder(aktifTip, yer, detay);
+    };
 
-    function gonder(durum, yer, detay) {
+    window.gonder = function(durum, yer, detay) {
       const secili = ogrenciler.find(o => String(o[0]) === String(select.value));
       const mesaj = document.getElementById("mesaj");
       if (!secili) {
@@ -335,18 +356,14 @@
       const saatStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
       mesaj.className = "bekle"; mesaj.textContent = "Gönderiliyor...";
 
-      const jsonVeri = JSON.stringify({
-        no: secili[0], ad: secili[1], durum: durum, yer: yer || "-", detay: detay || "-", saat: saatStr
-      });
-      const ozetMetin = `${secili[0]} - ${secili[1]} → ${durum}` +
-        (yer && yer !== "-" ? ` | 📍 ${yer}` : "") +
-        (detay && detay !== "-" ? ` | 📝 ${detay}` : "") +
-        ` (${saatStr})`;
-
-      Promise.all([
-        ntfyGonder(NTFY_DURUM_KANAL, jsonVeri),
-        ntfyGonder(NTFY_ADMIN_BILDIRIM, ozetMetin)
-      ])
+      set(ref(db, `durumlar/${secili[0]}`), {
+        no: secili[0],
+        ad: secili[1],
+        durum: durum,
+        yer: yer || "-",
+        detay: detay || "-",
+        saat: saatStr
+      })
         .then(() => {
           mesaj.className = "basarili";
           mesaj.textContent = `✅ Bildiriminiz gönderildi (${secili[1]} → ${durum})`;
@@ -357,75 +374,27 @@
           mesaj.className = "hata";
           mesaj.textContent = "❌ Gönderilemedi: " + err.message;
         });
-    }
+    };
 
-    function canTiklandi() {
+    window.canTiklandi = function() {
       if (!okunmamisVar) { alert("Yeni bir bildiriminiz yok."); return; }
       const kutu = document.getElementById("adminNotKutu");
       kutu.style.display = kutu.style.display === "block" ? "none" : "block";
-    }
+    };
 
-    function notKontrolEt() {
+    window.notuOkudum = function() {
       if (!select.value) return;
       const no = String(select.value);
-      const okunanlar = JSON.parse(localStorage.getItem("sbf_okunan_notlar") || "[]");
-
-      Promise.all([
-        fetch(`https://ntfy.sh/${NTFY_OGR_ON_EK}${no}/json?poll=1&since=12h&_=${Date.now()}`, { cache: "no-store", referrerPolicy: "no-referrer" }).then(r => r.ok ? r.text() : "").catch(() => ""),
-        fetch(`https://ntfy.sh/${NTFY_DUYURU_KANAL}/json?poll=1&since=12h&_=${Date.now()}`, { cache: "no-store", referrerPolicy: "no-referrer" }).then(r => r.ok ? r.text() : "").catch(() => "")
-      ]).then(([tekilText, duyuruText]) => {
-        const tumSatirlar = (tekilText + "\n" + duyuruText).trim().split("\n").filter(Boolean);
-        let sonMesaj = null;
-        tumSatirlar.forEach(line => {
-          try {
-            const ev = JSON.parse(line);
-            if (ev.event === "message" && ev.message && (!sonMesaj || ev.time > sonMesaj.time)) {
-              sonMesaj = ev;
-            }
-          } catch (e) {}
-        });
-
-        const kutu = document.getElementById("adminNotKutu");
-        const rozet = document.getElementById("canRozet");
-        const canBtn = document.getElementById("canBtn");
-
-        if (sonMesaj && !okunanlar.includes(sonMesaj.id)) {
-          okunmamisVar = true; aktifNotId = sonMesaj.id;
-          const saatStr = new Date(sonMesaj.time * 1000).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-          document.getElementById("adminNotSaat").textContent = saatStr;
-          document.getElementById("adminNotMetin").textContent = sonMesaj.message;
-          kutu.style.display = "block";
-          rozet.textContent = "1"; rozet.style.display = "flex";
-          if (sonMesaj.id !== sonCalinanNot) {
-            sonCalinanNot = sonMesaj.id;
-            if (navigator.vibrate) navigator.vibrate([180, 100, 180]);
-            canBtn.classList.remove("can-salla"); void canBtn.offsetWidth; canBtn.classList.add("can-salla");
-          }
-        } else {
-          okunmamisVar = false;
-          kutu.style.display = "none"; rozet.style.display = "none";
-        }
-      });
-    }
-
-    function notuOkudum() {
-      const no = select.value;
       const saatStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      if (aktifNotId) {
-        const okunanlar = JSON.parse(localStorage.getItem("sbf_okunan_notlar") || "[]");
-        if (!okunanlar.includes(aktifNotId)) okunanlar.push(aktifNotId);
-        localStorage.setItem("sbf_okunan_notlar", JSON.stringify(okunanlar));
-      }
-      okunmamisVar = false;
-      document.getElementById("adminNotKutu").style.display = "none";
-      document.getElementById("canRozet").style.display = "none";
-      const okunduJson = JSON.stringify({ tip: "not_okundu", no: no, saat: saatStr });
-      ntfyGonder(NTFY_DURUM_KANAL, okunduJson);
-    }
 
-    notKontrolEt();
-    // 429 hız sınırını önlemek için 25 saniyede bir kontrol
-    setInterval(notKontrolEt, 25000);
+      update(ref(db, `notlar/${no}`), {
+        okundu: "Evet " + saatStr
+      }).then(() => {
+        okunmamisVar = false;
+        document.getElementById("adminNotKutu").style.display = "none";
+        document.getElementById("canRozet").style.display = "none";
+      });
+    };
   </script>
 </body>
 </html>
