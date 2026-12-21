@@ -237,6 +237,15 @@
     const NTFY_OGR_ON_EK = "Sbf_iskur_9x7k_ogr_";
     const SISTEM_SIFRESI = "12345";
 
+    // CORS hatası vermeyen POST gönderim fonksiyonu
+    function ntfyPost(kanal, mesaj) {
+      return fetch(`https://ntfy.sh/${kanal}`, {
+        method: "POST",
+        mode: "no-cors",
+        body: mesaj
+      });
+    }
+
     const tamListe = [
       [1, "Ahmet Asaf KAYA"], [2, "Azat CÖMERT"], [3, "Ceren KALKAN"], [4, "Damla GÜLPINAR"],
       [5, "Damla İÇÇELİK"], [6, "Defne Nur KÖKEN"], [7, "Elif ERCAN"], [8, "Elif İkra KURT"],
@@ -321,7 +330,8 @@
         document.getElementById("panelEkrani").style.display = "block";
         ilkYukleme = true;
         verileriCek();
-        zamanlayici = setInterval(verileriCek, 5000);
+        // 429 hız sınırına takılmamak için 15 saniyede bir yenile
+        zamanlayici = setInterval(verileriCek, 15000);
       } else {
         document.getElementById("loginHata").style.display = "block";
       }
@@ -355,6 +365,7 @@
         referrerPolicy: "no-referrer"
       })
         .then(r => {
+          if (r.status === 429) throw new Error("Çok sık istek (429), 15 sn sonra tekrar denenecek");
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.text();
         })
@@ -412,7 +423,7 @@
         })
         .catch(err => {
           ekranaCiz();
-          document.getElementById("sonGuncelleme").textContent = "Bağlantı hatası (" + err.message + ")";
+          document.getElementById("sonGuncelleme").textContent = "Bilgi: " + err.message;
         });
     }
 
@@ -420,11 +431,9 @@
       const not = prompt(`${no} - ${ad} adlı öğrenciye gönderilecek notu yazın:`);
       if (not === null || !not.trim()) return;
       const saatStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      const url = `https://ntfy.sh/${NTFY_OGR_ON_EK}${no}/publish?message=${encodeURIComponent(not.trim())}&_=${Date.now()}`;
 
-      fetch(url, { cache: "no-store", referrerPolicy: "no-referrer" })
-        .then(r => {
-          if (!r.ok) throw new Error("HTTP " + r.status);
+      ntfyPost(`${NTFY_OGR_ON_EK}${no}`, not.trim())
+        .then(() => {
           notHarita[String(no)] = { adminNot: not.trim(), notSaat: saatStr, notOkundu: "Hayır" };
           localStorage.setItem("sbf_gonderilen_notlar", JSON.stringify(notHarita));
           ekranaCiz();
@@ -440,11 +449,9 @@
       if (!not) { input.focus(); return; }
       durumEl.style.color = "#0b4f8a"; durumEl.textContent = "Gönderiliyor...";
       const saatStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      const url = `https://ntfy.sh/${NTFY_DUYURU_KANAL}/publish?message=${encodeURIComponent(not)}&_=${Date.now()}`;
 
-      fetch(url, { cache: "no-store", referrerPolicy: "no-referrer" })
-        .then(r => {
-          if (!r.ok) throw new Error("HTTP " + r.status);
+      ntfyPost(NTFY_DUYURU_KANAL, not)
+        .then(() => {
           tamListe.forEach(o => { notHarita[String(o[0])] = { adminNot: not, notSaat: saatStr, notOkundu: "Hayır" }; });
           localStorage.setItem("sbf_gonderilen_notlar", JSON.stringify(notHarita));
           input.value = ""; durumEl.style.color = "#16a34a"; durumEl.textContent = "✅ Tümüne gönderildi!";
