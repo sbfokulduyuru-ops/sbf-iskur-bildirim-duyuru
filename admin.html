@@ -3,255 +3,243 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="referrer" content="no-referrer">
   <title>SBF İŞKUR BİLDİRİM & DUYURU PANELİ</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-    body {
-      margin: 0; min-height: 100vh; background: #f1f5f9; color: #1e293b;
-      padding: 16px; display: flex; flex-direction: column; align-items: center;
+    body { margin: 0; min-height: 100vh; background: #f1f5f9; color: #1e293b; }
+
+    /* Giriş Ekranı */
+    #loginEkrani {
+      position: fixed; inset: 0;
+      background: linear-gradient(135deg, #5e2a6e 0%, #9b2242 50%, #c8102e 100%);
+      display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
     }
+    .login-kart {
+      background: #fff; width: 100%; max-width: 390px; padding: 40px 30px;
+      border-radius: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); text-align: center;
+    }
+    .kilit-ikon {
+      width: 58px; height: 58px; background: #2563eb; color: #fff; border-radius: 14px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 26px;
+      margin-bottom: 18px; box-shadow: 0 8px 18px rgba(37,99,235,0.35);
+    }
+    .login-kart h2 { margin: 0 0 22px; font-size: 19px; color: #0f172a; font-weight: 800; line-height: 1.35; }
+    .login-kart input {
+      width: 100%; padding: 13px 15px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 15px; text-align: center; outline: none; margin-bottom: 14px; background: #f8fafc;
+    }
+    .login-kart input:focus { border-color: #2563eb; background: #fff; }
+    .login-btn {
+      width: 100%; padding: 13px; border: none; border-radius: 10px; background: #2563eb;
+      color: #fff; font-size: 15px; font-weight: bold; cursor: pointer;
+    }
+    .login-btn:hover { background: #1d4ed8; }
+    #loginHata { color: #dc2626; font-size: 13px; font-weight: bold; margin-top: 10px; display: none; }
 
-    .kapsayici { width: 100%; max-width: 480px; }
-
-    /* Üst Bar */
+    /* Ana Kontrol Paneli */
+    #panelEkrani { display: none; padding: 20px; max-width: 1360px; margin: 0 auto; }
     .ust-bar {
-      background: #0b4f8a; color: #fff; padding: 14px 18px; border-radius: 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      box-shadow: 0 4px 14px rgba(11, 79, 138, 0.18); margin-bottom: 14px;
+      background: #0b4f8a; color: #fff; padding: 16px 22px; border-radius: 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
     }
-    .ust-bar h1 { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.3; }
-    .ust-alt { font-size: 11.5px; color: #dbeafe; margin-top: 2px; }
+    .ust-bar h1 { margin: 0; font-size: 19px; }
+    .ust-alt { font-size: 12px; color: #dbeafe; margin-top: 4px; }
+    .ust-butonlar { display: flex; align-items: center; gap: 8px; }
+    .cikis-btn { background: #dc2626; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
 
+    /* Çan & Bildirim */
+    .can-wrapper { position: relative; }
     .can-btn {
-      position: relative; background: #1e3a8a; color: #fff;
-      border: 1px solid rgba(255,255,255,0.3); border-radius: 10px;
-      width: 40px; height: 40px; font-size: 18px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      background: #1e3a8a; color: #fff; border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 8px; width: 38px; height: 36px; font-size: 17px; cursor: pointer; position: relative;
     }
     .can-rozet {
-      position: absolute; top: -5px; right: -5px; background: #dc2626; color: #fff;
-      font-size: 11px; font-weight: 700; min-width: 19px; height: 19px;
+      position: absolute; top: -6px; right: -6px; background: #dc2626; color: #fff;
+      font-size: 11px; font-weight: bold; min-width: 19px; height: 19px;
       border-radius: 50%; display: none; align-items: center; justify-content: center;
-      border: 2px solid #0b4f8a;
     }
-    @keyframes salla {
-      0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); }
+    @keyframes canSalla {
+      0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-15deg); } 75% { transform: rotate(15deg); }
     }
-    .can-salla { animation: salla 0.65s ease-in-out 2; background: #b91c1c; }
+    .can-salla { animation: canSalla 0.6s ease-in-out 2; background: #b91c1c; }
+    .bildirim-panel {
+      display: none; position: absolute; right: 0; top: 44px; width: 320px; max-height: 360px;
+      background: #fff; color: #1e293b; border-radius: 10px; border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22); z-index: 900; overflow: hidden;
+    }
+    .bildirim-ust { background: #f8fafc; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; }
+    .temizle-btn { background: #e2e8f0; border: none; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: bold; cursor: pointer; }
+    .bildirim-liste { max-height: 300px; overflow-y: auto; }
+    .bildirim-item { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
+    .bildirim-item.yeni { background: #fef9c3; }
+    .bildirim-saat { color: #64748b; font-size: 11px; float: right; }
 
-    /* Yönetici Not Kartı */
-    #adminNotKutu {
-      display: none; background: #fffbeb; border: 1px solid #fcd34d;
-      border-left: 5px solid #d97706; color: #78350f;
-      padding: 14px 16px; border-radius: 12px; margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    /* Toplu Duyuru */
+    .duyuru-bar {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 12px 15px; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
     }
-    .not-baslik { font-size: 12.5px; font-weight: 700; color: #92400e; margin-bottom: 6px; }
-    #adminNotMetin { font-size: 14px; line-height: 1.45; color: #1e293b; margin-bottom: 10px; }
-    .okudum-btn {
-      width: 100%; padding: 9px; background: #d97706; color: #fff;
-      border: none; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer;
-    }
-    .okudum-btn:hover { background: #b45309; }
+    .duyuru-bar input { flex: 1; min-width: 240px; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    .duyuru-btn { background: #0b4f8a; color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    #topluDurum { font-size: 13px; font-weight: bold; }
 
-    /* Ana Beyaz Kart */
-    .kart {
-      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
-      padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    /* Sayaçlar & Arama */
+    .sayac-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; align-items: center; }
+    .sayac-btn {
+      border: 1px solid transparent; padding: 8px 13px; border-radius: 8px; color: #fff;
+      font-weight: 600; font-size: 13px; cursor: pointer; opacity: 0.92; transition: opacity 0.15s;
     }
-
-    .etiket {
-      display: block; font-size: 12.5px; font-weight: 700; color: #475569;
-      margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px;
+    .sayac-btn:hover { opacity: 1; }
+    .sayac-btn.aktif { box-shadow: 0 0 0 2px #0f172a inset; opacity: 1; }
+    .s-hepsi { background: #0f172a; } .s-ders { background: #dc2626; } .s-diger { background: #d97706; }
+    .s-birim { background: #16a34a; } .s-cikis { background: #475569; } .s-bekle { background: #64748b; }
+    .arama-kutu {
+      margin-left: auto; padding: 9px 14px; border: 2px solid #cbd5e1;
+      border-radius: 8px; font-size: 14px; min-width: 260px; outline: none; background: #fff;
     }
+    .arama-kutu:focus { border-color: #2563eb; }
 
-    .arama-input {
-      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
-      border-radius: 9px; font-size: 14px; outline: none; background: #f8fafc;
-      margin-bottom: 8px;
+    /* Sade Liste / Tablo Görünümü */
+    .tablo-kapsayici {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      overflow-x: auto; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
-    .arama-input:focus { border-color: #2563eb; background: #fff; }
-    select, input[type="text"] {
-      width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1;
-      border-radius: 9px; font-size: 14.5px; color: #0f172a; background: #fff; outline: none;
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 820px; }
+    thead th {
+      background: #f8fafc; color: #475569; font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.3px; text-align: left;
+      padding: 12px 14px; border-bottom: 1px solid #cbd5e1; white-space: nowrap;
     }
-    select:focus, input[type="text"]:focus { border-color: #2563eb; }
+    tbody tr { border-bottom: 1px solid #f1f5f9; transition: background 0.12s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody td { padding: 9px 14px; vertical-align: middle; }
 
-    .hatirla-satir {
-      display: flex; align-items: center; gap: 8px; margin: 10px 0 16px;
-      font-size: 13px; color: #475569;
+    .no-sutun { width: 48px; color: #64748b; font-weight: 600; }
+    .kisi-hucre { display: flex; align-items: center; gap: 10px; }
+    .avatar-kutu {
+      width: 34px; height: 34px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
+      cursor: pointer; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center;
     }
-    .hatirla-satir input { width: 16px; height: 16px; margin: 0; accent-color: #0b4f8a; cursor: pointer; }
-    .hatirla-satir label { cursor: pointer; }
+    .avatar-kutu.erkek { border-color: #bfdbfe; background: #eff6ff; }
+    .avatar-kutu.bayan { border-color: #fecaca; background: #fef2f2; }
+    .avatar-kutu img, .avatar-kutu svg { width: 100%; height: 100%; object-fit: cover; }
+    .kisi-isim { font-weight: 600; color: #0f172a; }
+    .erkek-isim { color: #1d4ed8; }
+    .bayan-isim { color: #be123c; }
 
-    /* 2x2 Sade Durum Butonları */
-    .durum-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    .rozet {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
     }
-    .durum-btn {
-      border: 1px solid transparent; border-radius: 12px; padding: 14px 10px;
-      font-size: 13.5px; font-weight: 700; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.1s, box-shadow 0.15s; text-align: center;
+    .rozet.Ders { background: #fee2e2; color: #b91c1c; }
+    .rozet.Diğer { background: #fef3c7; color: #b45309; }
+    .rozet.Birimde { background: #dcfce7; color: #15803d; }
+    .rozet.Çıkış { background: #e2e8f0; color: #334155; }
+    .rozet.Bekliyor { background: #f1f5f9; color: #64748b; }
+
+    .not-hucre { font-size: 12px; color: #713f12; max-width: 260px; }
+    .not-okundu-evet { color: #15803d; font-weight: 700; font-size: 11px; }
+    .not-okundu-hayir { color: #b91c1c; font-weight: 700; font-size: 11px; }
+    .tekil-not-btn {
+      padding: 6px 11px; border: 1px solid #cbd5e1; border-radius: 7px;
+      background: #fff; color: #0b4f8a; font-weight: 600; font-size: 12px;
+      cursor: pointer; white-space: nowrap;
     }
-    .durum-btn:active { transform: scale(0.97); }
-    .durum-ikon { font-size: 20px; }
-
-    .btn-birim { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
-    .btn-birim:hover { background: #dcfce7; }
-
-    .btn-ders { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-    .btn-ders:hover { background: #fee2e2; }
-
-    .btn-diger { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-    .btn-diger:hover { background: #fef3c7; }
-
-    .btn-cikis { background: #f8fafc; color: #334155; border-color: #cbd5e1; }
-    .btn-cikis:hover { background: #e2e8f0; }
-
-    /* Detay Kutusu */
-    .detay-kutu {
-      display: none; margin-top: 14px; padding: 14px;
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
-    }
-    .detay-baslik {
-      font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .kapat-btn {
-      background: none; border: none; color: #64748b; font-size: 13px;
-      font-weight: 600; cursor: pointer;
-    }
-    #digerYerKutu { display: none; margin-top: 8px; }
-
-    .hazir-mesajlar { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
-    .hazir-btn {
-      background: #fff; color: #334155; border: 1px solid #cbd5e1;
-      border-radius: 999px; padding: 5px 11px; font-size: 12px; cursor: pointer;
-    }
-    .hazir-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #0b4f8a; }
-
-    .gonder-btn {
-      width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 9px;
-      font-size: 14.5px; font-weight: 700; color: #fff; cursor: pointer; background: #0b4f8a;
-    }
-    .gonder-btn.ders { background: #dc2626; }
-    .gonder-btn.diger { background: #d97706; }
-
-    /* Durum Mesajı */
-    #mesaj {
-      display: none; margin-top: 14px; padding: 11px 13px; border-radius: 10px;
-      font-size: 13.5px; font-weight: 600; text-align: center;
-    }
-    #mesaj.basarili { display: block; background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-    #mesaj.hata { display: block; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-    #mesaj.bekle { display: block; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-
-    .footer { text-align: center; font-size: 11.5px; color: #64748b; margin-top: 16px; }
+    .tekil-not-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+    .bos-satir { text-align: center; padding: 28px; color: #64748b; font-size: 14px; }
+    .footer { text-align: center; font-size: 12px; color: #64748b; margin-top: 20px; }
   </style>
 </head>
 <body>
-  <div class="kapsayici">
 
+  <div id="loginEkrani">
+    <div class="login-kart">
+      <div class="kilit-ikon">🔒</div>
+      <h2>SBF İŞKUR BİLDİRİM & DUYURU PANELİ</h2>
+      <input type="password" id="sifreInput" placeholder="Sistem Şifresi" onkeydown="if(event.key==='Enter') girisYap()">
+      <button class="login-btn" onclick="girisYap()">PANELİ AÇ</button>
+      <div id="loginHata">❌ Hatalı şifre! Tekrar deneyin.</div>
+    </div>
+  </div>
+
+  <div id="panelEkrani">
     <div class="ust-bar">
       <div>
-        <h1>SBF İŞKUR BİLDİRİM &amp; DUYURU PANELİ</h1>
-        <div class="ust-alt">Öğrenci Durum Bildirim Ekranı</div>
+        <h1>SBF İŞKUR BİLDİRİM & DUYURU PANELİ</h1>
+        <div class="ust-alt" id="sonGuncelleme">Firebase canlı bağlantısı kuruluyor...</div>
       </div>
-      <button type="button" id="canBtn" class="can-btn" title="Duyuru / Mesaj" onclick="canTiklandi()">
-        🔔<span id="canRozet" class="can-rozet">0</span>
-      </button>
-    </div>
-
-    <div id="adminNotKutu">
-      <div class="not-baslik">📢 Yöneticiden Mesaj (<span id="adminNotSaat"></span>)</div>
-      <div id="adminNotMetin"></div>
-      <button type="button" class="okudum-btn" onclick="notuOkudum()">✅ Okudum / Anladım</button>
-    </div>
-
-    <div class="kart">
-      <label class="etiket" for="ogrenciAra">Adınız Soyadınız</label>
-      <input type="text" id="ogrenciAra" class="arama-input" placeholder="🔍 Hızlı bulmak için isim veya numara yazın..." oninput="ogrenciFiltrele()">
-      <select id="ogrenciSec"></select>
-
-      <div class="hatirla-satir">
-        <input type="checkbox" id="beniHatirla" checked>
-        <label for="beniHatirla">Beni hatırla (isim seçimi cihazda kayıtlı kalsın)</label>
-      </div>
-
-      <span class="etiket">Durum Bildir</span>
-      <div class="durum-grid">
-        <button class="durum-btn btn-birim" onclick="gonder('Birimde', 'Görev Yerinde', '')">
-          <span class="durum-ikon">🟢</span>Birimdeyim /<br>Görevdeyim
-        </button>
-        <button class="durum-btn btn-ders" onclick="kutuAc('Ders')">
-          <span class="durum-ikon">🔴</span>Derse / Toplantıya<br>Gidiyorum
-        </button>
-        <button class="durum-btn btn-diger" onclick="kutuAc('Diğer')">
-          <span class="durum-ikon">🟡</span>Etkinlik / Müsabaka /<br>İzin
-        </button>
-        <button class="durum-btn btn-cikis" onclick="gonder('Çıkış', 'Fakülteden Ayrıldı', '')">
-          <span class="durum-ikon">⚪</span>Çıkış<br>Yapıyorum
-        </button>
-      </div>
-
-      <div id="detayKutu" class="detay-kutu">
-        <div class="detay-baslik">
-          <span id="detayBaslikMetin">Detaylı Bildirim</span>
-          <button type="button" class="kapat-btn" onclick="document.getElementById('detayKutu').style.display='none'">Vazgeç ✕</button>
+      <div class="ust-butonlar">
+        <div class="can-wrapper">
+          <button class="can-btn" id="canBtn" onclick="bildirimAcKapa()">
+            🔔<span class="can-rozet" id="canRozet">0</span>
+          </button>
+          <div class="bildirim-panel" id="bildirimPanel">
+            <div class="bildirim-ust">
+              <span>Gelen Bildirimler</span>
+              <button class="temizle-btn" onclick="bildirimleriTemizle()">Temizle</button>
+            </div>
+            <div class="bildirim-liste" id="bildirimListe">
+              <div class="bildirim-item" style="text-align:center;color:#64748b;">Henüz yeni bildirim yok.</div>
+            </div>
+          </div>
         </div>
-
-        <label class="etiket" for="yerSec">Gidilen Yer / Derslik</label>
-        <select id="yerSec" onchange="document.getElementById('digerYerKutu').style.display = this.value==='Diğer'?'block':'none'">
-          <option value="Derslik 1">Derslik 1</option>
-          <option value="Derslik 10">Derslik 10</option>
-          <option value="Konferans Salonu">Konferans Salonu</option>
-          <option value="DİLKOM">DİLKOM</option>
-          <option value="Spor Salonu">Spor Salonu</option>
-          <option value="Diğer Birim">Diğer Birim</option>
-          <option value="Diğer">Diğer (Yazınız)</option>
-        </select>
-        <div id="digerYerKutu"><input type="text" id="digerYer" placeholder="Gittiğiniz yeri yazın..."></div>
-
-        <label class="etiket" style="margin-top:12px;">Hızlı Seçim</label>
-        <div class="hazir-mesajlar">
-          <button type="button" class="hazir-btn" onclick="hazirSec('Merve Nur Hoca')">Merve Nur Hoca</button>
-          <button type="button" class="hazir-btn" onclick="hazirSec('Elçin Hoca')">Elçin Hoca</button>
-          <button type="button" class="hazir-btn" onclick="hazirSec('Beyza Hoca')">Beyza Hoca</button>
-          <button type="button" class="hazir-btn" onclick="hazirSec('İlayda Hoca')">İlayda Hoca</button>
-          <button type="button" class="hazir-btn" onclick="hazirSec('Staj toplantısı')">Staj toplantısı</button>
-          <button type="button" class="hazir-btn" onclick="hazirSec('DİLKOM')">DİLKOM</button>
-        </div>
-
-        <label class="etiket" for="aciklama">Hoca Adı / Kısa Açıklama</label>
-        <input type="text" id="aciklama" placeholder="Örn: Merve Nur Hoca">
-        <button class="gonder-btn ders" id="onayBtn" onclick="detayliGonder()">Bildirimi Gönder</button>
+        <button class="cikis-btn" style="background:#2563eb;" onclick="anaSayfayaDon()">🏠 Ana Sayfa</button>
+        <button class="cikis-btn" style="background:#16a34a;" onclick="verileriYenile()">↻ Yenile</button>
+        <button class="cikis-btn" onclick="cikisYap()">Çıkış</button>
       </div>
-
-      <div id="mesaj"></div>
     </div>
 
+    <div class="duyuru-bar">
+      <strong style="color:#0b4f8a; font-size:13px;">📢 Tümüne Not / Duyuru:</strong>
+      <input type="text" id="topluNotInput" placeholder="Örn: Saat 15:00'te tüm öğrenciler konferans salonuna geçsin...">
+      <button class="duyuru-btn" onclick="topluNotGonder()">Tümüne Gönder</button>
+      <span id="topluDurum"></span>
+    </div>
+
+    <div class="sayac-bar">
+      <button class="sayac-btn s-hepsi aktif" data-tip="HEPSI" onclick="filtrele('HEPSI')" id="cntHepsi">Tümü: 45</button>
+      <button class="sayac-btn s-ders" data-tip="Ders" onclick="filtrele('Ders')" id="cntDers">Derste: 0</button>
+      <button class="sayac-btn s-diger" data-tip="Diğer" onclick="filtrele('Diğer')" id="cntDiger">Diğer: 0</button>
+      <button class="sayac-btn s-birim" data-tip="Birimde" onclick="filtrele('Birimde')" id="cntBirim">Birimde: 0</button>
+      <button class="sayac-btn s-cikis" data-tip="Çıkış" onclick="filtrele('Çıkış')" id="cntCikis">Çıkış: 0</button>
+      <button class="sayac-btn s-bekle" data-tip="Bekliyor" onclick="filtrele('Bekliyor')" id="cntBekle">Bekliyor: 45</button>
+      <input type="text" class="arama-kutu" id="aramaInput" placeholder="🔍 İsim, numara veya yer ara..." oninput="ekranaCiz()">
+    </div>
+
+    <div class="tablo-kapsayici">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Ad Soyad</th>
+            <th>Durum</th>
+            <th>Yer</th>
+            <th>Detay / Açıklama</th>
+            <th>Saat</th>
+            <th>Son Not & Okundu</th>
+            <th style="text-align:right;">İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="liste"></tbody>
+      </table>
+    </div>
+
+    <input type="file" id="fotoSecInput" accept="image/*" style="display:none;" onchange="fotoYuklendi(event)">
     <div class="footer">© 2026 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.</div>
   </div>
 
-  <script>
-    const NTFY_ADMIN_BILDIRIM = "Sbf_iskur_9x7k_anlikbildirim";
-    const NTFY_DURUM_KANAL = "Sbf_iskur_9x7k_durum";
-    const NTFY_DUYURU_KANAL = "Sbf_iskur_9x7k_duyuru";
-    const NTFY_OGR_ON_EK = "Sbf_iskur_9x7k_ogr_";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // CORS hatası vermeyen POST gönderimi (ntfy.sh)
-    function ntfyGonder(kanal, mesaj) {
-      return fetch(`https://ntfy.sh/${kanal}`, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
-        body: mesaj
-      });
-    }
+    const FIREBASE_DB_URL = "https://sbf-iskur-bildirim-duyuru-default-rtdb.europe-west1.firebasedatabase.app";
+    const SISTEM_SIFRESI = "12345";
 
-    const ogrenciler = [
+    const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
+    const db = getDatabase(app);
+
+    const tamListe = [
       [1, "Ahmet Asaf KAYA"], [2, "Azat CÖMERT"], [3, "Ceren KALKAN"], [4, "Damla GÜLPINAR"],
       [5, "Damla İÇÇELİK"], [6, "Defne Nur KÖKEN"], [7, "Elif ERCAN"], [8, "Elif İkra KURT"],
       [9, "Ercan ÖZKAN"], [10, "Esin GÖZTAŞ"], [11, "Esma Nur ÖZYURT"], [12, "Ezgi DEMİR"],
@@ -266,166 +254,265 @@
       [45, "Zeynep Sena KAYA"]
     ];
 
-    let aktifTip = "Ders", sonCalinanNot = "", okunmamisVar = false, aktifNotId = "";
-    const select = document.getElementById("ogrenciSec");
-    const beniHatirla = document.getElementById("beniHatirla");
+    const erkekListesi = new Set([1, 2, 9, 21, 22, 23, 25, 26, 27, 32, 43]);
+    const erkekSiluet = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path fill="#2563eb" d="M50 18c-9.5 0-16.5 7.2-16.5 17.5 0 7.5 3.6 14 9 16.7v6.3C31 61.5 18 68.2 14 82v18h72V82c-4-13.8-17-20.5-28.5-23.5v-6.3c5.4-2.7 9-9.2 9-16.7C66.5 25.2 59.5 18 50 18z"/></svg>`;
+    const bayanSiluet = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path fill="#f87171" d="M50 16c-12 0-20 8.5-21 21-0.6 7.8-2.2 17-7 23 4.5 2 10 3 15 2.6-2 3.2-5 5.4-8.5 6.8C20 72.5 14 78.5 12 86v14h76V86c-2-7.5-8-13.5-16.5-16.6-3.5-1.4-6.5-3.6-8.5-6.8 5 0.4 10.5-0.6 15-2.6-4.8-6-6.4-15.2-7-23-1-12.5-9-21-21-21z"/></svg>`;
 
-    function listeyiDoldur(filtre = "") {
-      const onceki = select.value || localStorage.getItem("sbf_ogrenci_no") || "";
-      const arama = filtre.toLocaleLowerCase("tr-TR").trim();
-      const suzulmus = ogrenciler.filter(o => `${o[0]} ${o[1]}`.toLocaleLowerCase("tr-TR").includes(arama));
+    let fotoHarita = {};
+    try { fotoHarita = JSON.parse(localStorage.getItem("sbf_ogrenci_fotolar") || "{}"); } catch (e) {}
+    let aktifFotoNo = null, canliHarita = {}, notHarita = {}, oncekiDurumImzasi = {};
+    let bildirimGecmisi = [], okunmamisSayisi = 0, ilkYukleme = true, aktifFiltre = "HEPSI", dinlemeBasladi = false;
+    const sira = { "Ders": 1, "Diğer": 2, "Birimde": 3, "Çıkış": 4, "Bekliyor": 5 };
 
-      select.innerHTML = "";
-      if (suzulmus.length === 0) {
-        const opt = document.createElement("option");
-        opt.value = ""; opt.textContent = "Eşleşen öğrenci bulunamadı";
-        select.appendChild(opt);
-        return;
-      }
-      suzulmus.forEach(o => {
-        const opt = document.createElement("option");
-        opt.value = o[0]; opt.textContent = `${o[0]} - ${o[1]}`;
-        select.appendChild(opt);
+    function dinlemeyiBaslat() {
+      if (dinlemeBasladi) return;
+      dinlemeBasladi = true;
+
+      onValue(ref(db, "durumlar"), (snapshot) => {
+        const data = snapshot.val() || {};
+        let yeniBildirimGeldi = false;
+
+        Object.keys(data).forEach(key => {
+          const item = data[key];
+          if (!item) return;
+          const imza = `${item.durum}|${item.yer}|${item.detay}|${item.saat}`;
+          if (!ilkYukleme && oncekiDurumImzasi[key] !== imza && item.durum !== "Bekliyor") {
+            yeniBildirimGeldi = true;
+            okunmamisSayisi++;
+            bildirimGecmisi.unshift({ ...item, yeni: true });
+          }
+          oncekiDurumImzasi[key] = imza;
+        });
+
+        if (bildirimGecmisi.length > 30) bildirimGecmisi = bildirimGecmisi.slice(0, 30);
+        ilkYukleme = false;
+        canliHarita = data;
+
+        if (yeniBildirimGeldi) {
+          rozetGuncelle(); bildirimListesiniCiz();
+          const canBtn = document.getElementById("canBtn");
+          canBtn.classList.remove("can-salla"); void canBtn.offsetWidth; canBtn.classList.add("can-salla");
+        }
+
+        ekranaCiz();
+        document.getElementById("sonGuncelleme").textContent =
+          "🟢 Canlı Firebase bağlantısı aktif • Son güncelleme: " + new Date().toLocaleTimeString("tr-TR");
+      }, (err) => {
+        document.getElementById("sonGuncelleme").textContent = "❌ Bağlantı hatası: " + err.message;
       });
-      if (suzulmus.some(o => String(o[0]) === String(onceki))) {
-        select.value = onceki;
+
+      onValue(ref(db, "notlar"), (snapshot) => {
+        notHarita = snapshot.val() || {};
+        ekranaCiz();
+      });
+    }
+
+    window.girisYap = function() {
+      if (document.getElementById("sifreInput").value.trim() === SISTEM_SIFRESI) {
+        document.getElementById("loginHata").style.display = "none";
+        document.getElementById("loginEkrani").style.display = "none";
+        document.getElementById("panelEkrani").style.display = "block";
+        ekranaCiz();
+        dinlemeyiBaslat();
+      } else {
+        document.getElementById("loginHata").style.display = "block";
       }
+    };
+
+    window.cikisYap = function() {
+      document.getElementById("sifreInput").value = "";
+      document.getElementById("panelEkrani").style.display = "none";
+      document.getElementById("loginEkrani").style.display = "flex";
+    };
+
+    window.verileriYenile = function() { ekranaCiz(); };
+
+    window.anaSayfayaDon = function() {
+      aktifFiltre = "HEPSI";
+      document.getElementById("aramaInput").value = "";
+      filtreButonGuncelle();
+      ekranaCiz();
+    };
+
+    window.filtrele = function(tip) {
+      aktifFiltre = tip;
+      filtreButonGuncelle();
+      ekranaCiz();
+    };
+
+    function filtreButonGuncelle() {
+      document.querySelectorAll(".sayac-btn").forEach(btn => {
+        btn.classList.toggle("aktif", btn.getAttribute("data-tip") === aktifFiltre);
+      });
     }
 
-    function ogrenciFiltrele() {
-      listeyiDoldur(document.getElementById("ogrenciAra").value);
+    window.fotoSecBaslat = function(no) {
+      aktifFotoNo = String(no);
+      const inp = document.getElementById("fotoSecInput");
+      inp.value = ""; inp.click();
+    };
+
+    window.fotoYuklendi = function(event) {
+      const file = event.target.files[0];
+      if (!file || !aktifFotoNo) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          let w = img.width, h = img.height, maxSize = 200;
+          if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
+          else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          fotoHarita[aktifFotoNo] = canvas.toDataURL("image/jpeg", 0.8);
+          localStorage.setItem("sbf_ogrenci_fotolar", JSON.stringify(fotoHarita));
+          ekranaCiz();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.bildirimAcKapa = function() {
+      const panel = document.getElementById("bildirimPanel");
+      const ac = panel.style.display !== "block";
+      panel.style.display = ac ? "block" : "none";
+      if (ac) { okunmamisSayisi = 0; rozetGuncelle(); }
+    };
+
+    window.bildirimleriTemizle = function() {
+      bildirimGecmisi = []; okunmamisSayisi = 0; rozetGuncelle(); bildirimListesiniCiz();
+      document.getElementById("bildirimPanel").style.display = "none";
+    };
+
+    function rozetGuncelle() {
+      const rozet = document.getElementById("canRozet");
+      rozet.textContent = okunmamisSayisi;
+      rozet.style.display = okunmamisSayisi > 0 ? "flex" : "none";
     }
 
-    listeyiDoldur();
-    const kayitliNo = localStorage.getItem("sbf_ogrenci_no");
-    if (kayitliNo) select.value = kayitliNo;
-
-    select.addEventListener("change", () => {
-      if (beniHatirla.checked && select.value) localStorage.setItem("sbf_ogrenci_no", select.value);
-      sonCalinanNot = ""; notKontrolEt();
-    });
-
-    function hazirSec(m) { document.getElementById("aciklama").value = m; }
-
-    function kutuAc(tip) {
-      aktifTip = tip;
-      document.getElementById("detayKutu").style.display = "block";
-      document.getElementById("detayBaslikMetin").textContent =
-        tip === "Ders" ? "🔴 Ders / Toplantı Detayı" : "🟡 Etkinlik / Müsabaka / İzin Detayı";
-      document.getElementById("onayBtn").className = tip === "Ders" ? "gonder-btn ders" : "gonder-btn diger";
+    function bildirimListesiniCiz() {
+      const el = document.getElementById("bildirimListe");
+      el.innerHTML = bildirimGecmisi.length === 0
+        ? `<div class="bildirim-item" style="text-align:center;color:#64748b;">Henüz yeni bildirim yok.</div>`
+        : bildirimGecmisi.map(b => `<div class="bildirim-item ${b.yeni ? 'yeni' : ''}"><span class="bildirim-saat">${b.saat}</span><strong>${b.no} - ${b.ad}</strong><br>${b.durum}${b.yer && b.yer !== "-" ? " • 📍 " + b.yer : ""}</div>`).join("");
     }
 
-    function detayliGonder() {
-      let yer = document.getElementById("yerSec").value;
-      if (yer === "Diğer") yer = document.getElementById("digerYer").value.trim() || "Diğer";
-      const detay = document.getElementById("aciklama").value.trim() || "-";
-      document.getElementById("detayKutu").style.display = "none";
-      gonder(aktifTip, yer, detay);
-    }
-
-    function gonder(durum, yer, detay) {
-      const secili = ogrenciler.find(o => String(o[0]) === String(select.value));
-      const mesaj = document.getElementById("mesaj");
-      if (!secili) {
-        mesaj.className = "hata"; mesaj.textContent = "❌ Lütfen listeden adınızı seçin.";
-        return;
-      }
-      if (beniHatirla.checked) localStorage.setItem("sbf_ogrenci_no", secili[0]);
-
+    window.tekilNotGonder = function(no, ad) {
+      const not = prompt(`${no} - ${ad} adlı öğrenciye gönderilecek notu yazın:`);
+      if (not === null || !not.trim()) return;
       const saatStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      mesaj.className = "bekle"; mesaj.textContent = "Gönderiliyor...";
+      const id = String(Date.now());
 
-      const jsonVeri = JSON.stringify({
-        no: secili[0], ad: secili[1], durum: durum, yer: yer || "-", detay: detay || "-", saat: saatStr
+      set(ref(db, `notlar/${no}`), {
+        id: id,
+        metin: not.trim(),
+        saat: saatStr,
+        okundu: "Hayır"
+      })
+        .then(() => alert(`✅ Not gönderildi: ${ad}`))
+        .catch(err => alert(`❌ Gönderilemedi: ${err.message}`));
+    };
+
+    window.topluNotGonder = function() {
+      const input = document.getElementById("topluNotInput");
+      const not = input.value.trim();
+      const durumEl = document.getElementById("topluDurum");
+      if (!not) { input.focus(); return; }
+      durumEl.style.color = "#0b4f8a"; durumEl.textContent = "Gönderiliyor...";
+      const saatStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      const id = String(Date.now());
+
+      const guncellemeler = {};
+      tamListe.forEach(o => {
+        guncellemeler[`notlar/${o[0]}`] = {
+          id: id,
+          metin: not,
+          saat: saatStr,
+          okundu: "Hayır"
+        };
       });
-      const ozetMetin = `${secili[0]} - ${secili[1]} → ${durum}` +
-        (yer && yer !== "-" ? ` | 📍 ${yer}` : "") +
-        (detay && detay !== "-" ? ` | 📝 ${detay}` : "") +
-        ` (${saatStr})`;
 
-      Promise.all([
-        ntfyGonder(NTFY_DURUM_KANAL, jsonVeri),
-        ntfyGonder(NTFY_ADMIN_BILDIRIM, ozetMetin)
-      ])
+      update(ref(db), guncellemeler)
         .then(() => {
-          mesaj.className = "basarili";
-          mesaj.textContent = `✅ Bildiriminiz gönderildi (${secili[1]} → ${durum})`;
-          document.getElementById("aciklama").value = "";
-          document.getElementById("digerYer").value = "";
+          input.value = "";
+          durumEl.style.color = "#16a34a";
+          durumEl.textContent = "✅ Tümüne gönderildi!";
+          setTimeout(() => { durumEl.textContent = ""; }, 4000);
         })
         .catch(err => {
-          mesaj.className = "hata";
-          mesaj.textContent = "❌ Gönderilemedi: " + err.message;
+          durumEl.style.color = "#dc2626";
+          durumEl.textContent = "❌ Gönderilemedi: " + err.message;
         });
-    }
+    };
 
-    function canTiklandi() {
-      if (!okunmamisVar) { alert("Yeni bir bildiriminiz yok."); return; }
-      const kutu = document.getElementById("adminNotKutu");
-      kutu.style.display = kutu.style.display === "block" ? "none" : "block";
-    }
-
-    function notKontrolEt() {
-      if (!select.value) return;
-      const no = String(select.value);
-      const okunanlar = JSON.parse(localStorage.getItem("sbf_okunan_notlar") || "[]");
-
-      Promise.all([
-        fetch(`https://ntfy.sh/${NTFY_OGR_ON_EK}${no}/json?poll=1&since=12h&_=${Date.now()}`, { cache: "no-store", referrerPolicy: "no-referrer" }).then(r => r.ok ? r.text() : "").catch(() => ""),
-        fetch(`https://ntfy.sh/${NTFY_DUYURU_KANAL}/json?poll=1&since=12h&_=${Date.now()}`, { cache: "no-store", referrerPolicy: "no-referrer" }).then(r => r.ok ? r.text() : "").catch(() => "")
-      ]).then(([tekilText, duyuruText]) => {
-        const tumSatirlar = (tekilText + "\n" + duyuruText).trim().split("\n").filter(Boolean);
-        let sonMesaj = null;
-        tumSatirlar.forEach(line => {
-          try {
-            const ev = JSON.parse(line);
-            if (ev.event === "message" && ev.message && (!sonMesaj || ev.time > sonMesaj.time)) {
-              sonMesaj = ev;
-            }
-          } catch (e) {}
-        });
-
-        const kutu = document.getElementById("adminNotKutu");
-        const rozet = document.getElementById("canRozet");
-        const canBtn = document.getElementById("canBtn");
-
-        if (sonMesaj && !okunanlar.includes(sonMesaj.id)) {
-          okunmamisVar = true; aktifNotId = sonMesaj.id;
-          const saatStr = new Date(sonMesaj.time * 1000).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-          document.getElementById("adminNotSaat").textContent = saatStr;
-          document.getElementById("adminNotMetin").textContent = sonMesaj.message;
-          kutu.style.display = "block";
-          rozet.textContent = "1"; rozet.style.display = "flex";
-          if (sonMesaj.id !== sonCalinanNot) {
-            sonCalinanNot = sonMesaj.id;
-            if (navigator.vibrate) navigator.vibrate([180, 100, 180]);
-            canBtn.classList.remove("can-salla"); void canBtn.offsetWidth; canBtn.classList.add("can-salla");
-          }
-        } else {
-          okunmamisVar = false;
-          kutu.style.display = "none"; rozet.style.display = "none";
-        }
+    window.ekranaCiz = function() {
+      const arama = document.getElementById("aramaInput").value.toLocaleLowerCase("tr-TR").trim();
+      let birlesik = tamListe.map(o => {
+        const g = canliHarita[String(o[0])];
+        const n = notHarita[String(o[0])] || {};
+        return {
+          no: o[0], ad: o[1],
+          durum: g ? g.durum : "Bekliyor", yer: g ? g.yer : "-", detay: g ? g.detay : "-", saat: g ? g.saat : "-",
+          adminNot: n.metin || "", notSaat: n.saat || "", notOkundu: n.okundu || ""
+        };
       });
-    }
 
-    function notuOkudum() {
-      const no = select.value;
-      const saatStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      if (aktifNotId) {
-        const okunanlar = JSON.parse(localStorage.getItem("sbf_okunan_notlar") || "[]");
-        if (!okunanlar.includes(aktifNotId)) okunanlar.push(aktifNotId);
-        localStorage.setItem("sbf_okunan_notlar", JSON.stringify(okunanlar));
+      let cDers = 0, cDiger = 0, cBirim = 0, cCikis = 0, cBekle = 0;
+      birlesik.forEach(o => {
+        if (o.durum === "Ders") cDers++; else if (o.durum === "Diğer") cDiger++;
+        else if (o.durum === "Birimde") cBirim++; else if (o.durum === "Çıkış") cCikis++; else cBekle++;
+      });
+      document.getElementById("cntHepsi").textContent = `Tümü: ${birlesik.length}`;
+      document.getElementById("cntDers").textContent = `Derste: ${cDers}`;
+      document.getElementById("cntDiger").textContent = `Diğer: ${cDiger}`;
+      document.getElementById("cntBirim").textContent = `Birimde: ${cBirim}`;
+      document.getElementById("cntCikis").textContent = `Çıkış: ${cCikis}`;
+      document.getElementById("cntBekle").textContent = `Bekliyor: ${cBekle}`;
+
+      birlesik.sort((a, b) => (sira[a.durum] || 6) - (sira[b.durum] || 6) || a.no - b.no);
+      const suzulmus = birlesik.filter(o =>
+        (aktifFiltre === "HEPSI" || o.durum === aktifFiltre) &&
+        `${o.no} ${o.ad} ${o.yer} ${o.detay} ${o.durum}`.toLocaleLowerCase("tr-TR").includes(arama)
+      );
+
+      if (suzulmus.length === 0) {
+        document.getElementById("liste").innerHTML = `<tr><td colspan="8" class="bos-satir">Aramanızla eşleşen öğrenci bulunamadı.</td></tr>`;
+        return;
       }
-      okunmamisVar = false;
-      document.getElementById("adminNotKutu").style.display = "none";
-      document.getElementById("canRozet").style.display = "none";
-      const okunduJson = JSON.stringify({ tip: "not_okundu", no: no, saat: saatStr });
-      ntfyGonder(NTFY_DURUM_KANAL, okunduJson);
-    }
 
-    notKontrolEt();
-    // 429 hız sınırını önlemek için 25 saniyede bir kontrol
-    setInterval(notKontrolEt, 25000);
+      document.getElementById("liste").innerHTML = suzulmus.map(o => {
+        const erkekMi = erkekListesi.has(Number(o.no));
+        const kayitliFoto = fotoHarita[String(o.no)];
+        const avatarIcerik = kayitliFoto ? `<img src="${kayitliFoto}">` : (erkekMi ? erkekSiluet : bayanSiluet);
+        const notHtml = o.adminNot
+          ? `<div>${o.adminNot} <span style="color:#64748b;">(${o.notSaat || "-"})</span></div>
+             <span class="${String(o.notOkundu).startsWith('Evet') ? 'not-okundu-evet' : 'not-okundu-hayir'}">
+               ${String(o.notOkundu).startsWith('Evet') ? '✅ Okundu ' + o.notOkundu.replace('Evet ', '') : '⏳ Okunmadı'}
+             </span>`
+          : `<span style="color:#94a3b8;">—</span>`;
+
+        return `
+          <tr>
+            <td class="no-sutun">${o.no}</td>
+            <td>
+              <div class="kisi-hucre">
+                <div class="avatar-kutu ${erkekMi ? 'erkek' : 'bayan'}" title="Fotoğraf değiştir" onclick="fotoSecBaslat(${o.no})">${avatarIcerik}</div>
+                <span class="kisi-isim ${erkekMi ? 'erkek-isim' : 'bayan-isim'}">${o.ad}</span>
+              </div>
+            </td>
+            <td><span class="rozet ${o.durum}">${o.durum}</span></td>
+            <td>${o.yer !== "-" ? o.yer : "—"}</td>
+            <td>${o.detay !== "-" ? o.detay : "—"}</td>
+            <td style="white-space:nowrap; color:#64748b;">${o.saat !== "-" ? o.saat : "—"}</td>
+            <td class="not-hucre">${notHtml}</td>
+            <td style="text-align:right;">
+              <button class="tekil-not-btn" onclick='tekilNotGonder(${o.no}, ${JSON.stringify(o.ad)})'>💬 Not Gönder</button>
+            </td>
+          </tr>`;
+      }).join("");
+    };
   </script>
 </body>
 </html>
