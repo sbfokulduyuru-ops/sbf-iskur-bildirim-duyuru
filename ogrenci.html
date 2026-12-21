@@ -133,6 +133,12 @@
     .gonder-btn.ders { background: #dc2626; }
     .gonder-btn.diger { background: #d97706; }
 
+    .wa-paylas-btn {
+      display: none; width: 100%; margin-top: 10px; padding: 11px; border: none; border-radius: 9px;
+      font-size: 13.5px; font-weight: 700; color: #fff; cursor: pointer; background: #16a34a;
+    }
+    .wa-paylas-btn:hover { background: #15803d; }
+
     #mesaj {
       display: none; margin-top: 14px; padding: 11px 13px; border-radius: 10px;
       font-size: 13.5px; font-weight: 600; text-align: center;
@@ -223,6 +229,7 @@
       </div>
 
       <div id="mesaj"></div>
+      <button type="button" id="waPaylasBtn" class="wa-paylas-btn" onclick="sonDurumuWhatsappPaylas()">📱 Bu Bildirimi WhatsApp'ta Paylaş</button>
     </div>
 
     <div class="footer">© 2026 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.</div>
@@ -230,14 +237,14 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, set, update, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const FIREBASE_DB_URL = "https://sbf-iskur-bildirim-duyuru-default-rtdb.europe-west1.firebasedatabase.app";
 
     const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
     const db = getDatabase(app);
 
-    // Mobil Uyumlu Bip-Bip Sesli Uyarı Sistemi (Web Audio API)
+    // Mobil Uyumlu Bip-Bip Sesli Uyarı Sistemi
     let audioCtx = null;
     async function sesIzniAc() {
       try {
@@ -247,35 +254,28 @@
         if (audioCtx.state === "suspended") {
           await audioCtx.resume();
         }
-      } catch (e) {
-        console.log("Ses izni açılamadı:", e);
-      }
+      } catch (e) {}
     }
 
     async function bipBipCal() {
       try {
         await sesIzniAc();
         const simdi = audioCtx.currentTime;
-
         const osc1 = audioCtx.createOscillator();
         const gain1 = audioCtx.createGain();
         osc1.type = "sine";
         osc1.frequency.setValueAtTime(880, simdi);
         gain1.gain.setValueAtTime(0.35, simdi);
-        osc1.connect(gain1);
-        gain1.connect(audioCtx.destination);
-        osc1.start(simdi);
-        osc1.stop(simdi + 0.14);
+        osc1.connect(gain1); gain1.connect(audioCtx.destination);
+        osc1.start(simdi); osc1.stop(simdi + 0.14);
 
         const osc2 = audioCtx.createOscillator();
         const gain2 = audioCtx.createGain();
         osc2.type = "sine";
         osc2.frequency.setValueAtTime(1046, simdi + 0.18);
         gain2.gain.setValueAtTime(0.35, simdi + 0.18);
-        osc2.connect(gain2);
-        gain2.connect(audioCtx.destination);
-        osc2.start(simdi + 0.18);
-        osc2.stop(simdi + 0.34);
+        osc2.connect(gain2); gain2.connect(audioCtx.destination);
+        osc2.start(simdi + 0.18); osc2.stop(simdi + 0.34);
       } catch (e) {
         console.log("Ses çalınamadı:", e);
       }
@@ -300,6 +300,7 @@
     ];
 
     let aktifTip = "Ders", sonCalinanId = "", okunmamisVar = false, notDinleyiciUnsub = null;
+    let sonWhatsappMetin = "";
     const select = document.getElementById("ogrenciSec");
     const beniHatirla = document.getElementById("beniHatirla");
 
@@ -397,26 +398,41 @@
       sesIzniAc();
       const secili = ogrenciler.find(o => String(o[0]) === String(select.value));
       const mesaj = document.getElementById("mesaj");
+      const waBtn = document.getElementById("waPaylasBtn");
       if (!secili) {
         mesaj.className = "hata"; mesaj.textContent = "❌ Lütfen listeden adınızı seçin.";
         return;
       }
       if (beniHatirla.checked) localStorage.setItem("sbf_ogrenci_no", secili[0]);
 
-      const saatStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      mesaj.className = "bekle"; mesaj.textContent = "Gönderiliyor...";
-
-      set(ref(db, `durumlar/${secili[0]}`), {
+      const simdi = new Date();
+      const saatStr = simdi.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      const tarihStr = simdi.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const gunStr = simdi.toLocaleDateString("tr-TR", { weekday: "long" });
+      const kayit = {
         no: secili[0],
         ad: secili[1],
         durum: durum,
         yer: yer || "-",
         detay: detay || "-",
-        saat: saatStr
-      })
+        saat: saatStr,
+        tarih: tarihStr,
+        gun: gunStr,
+        zamanDamgasi: simdi.getTime()
+      };
+
+      mesaj.className = "bekle"; mesaj.textContent = "Gönderiliyor...";
+      waBtn.style.display = "none";
+
+      Promise.all([
+        set(ref(db, `durumlar/${secili[0]}`), kayit),
+        push(ref(db, `gecmis/${secili[0]}`), kayit)
+      ])
         .then(() => {
           mesaj.className = "basarili";
           mesaj.textContent = `✅ Bildiriminiz gönderildi (${secili[1]} → ${durum})`;
+          sonWhatsappMetin = `📌 *SBF İŞKUR Durum Bildirimi*\n👤 ${secili[0]} - ${secili[1]}\n📍 Durum: ${durum}${yer && yer !== "-" ? " (" + yer + ")" : ""}${detay && detay !== "-" ? "\n📝 " + detay : ""}\n🕒 Saat: ${saatStr}`;
+          waBtn.style.display = "block";
           document.getElementById("aciklama").value = "";
           document.getElementById("digerYer").value = "";
         })
@@ -424,6 +440,11 @@
           mesaj.className = "hata";
           mesaj.textContent = "❌ Gönderilemedi: " + err.message;
         });
+    };
+
+    window.sonDurumuWhatsappPaylas = function() {
+      if (!sonWhatsappMetin) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(sonWhatsappMetin)}`, "_blank");
     };
 
     window.canTiklandi = function() {
