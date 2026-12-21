@@ -237,6 +237,45 @@
     const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
     const db = getDatabase(app);
 
+    // Bip-Bip Sesli Uyarı Sistemi (Web Audio API)
+    let audioCtx = null;
+    function sesIzniAc() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+    function bipBipCal() {
+      try {
+        sesIzniAc();
+        const osc1 = audioCtx.createOscillator();
+        const gain1 = audioCtx.createGain();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain1.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        osc1.connect(gain1);
+        gain1.connect(audioCtx.destination);
+        osc1.start();
+        osc1.stop(audioCtx.currentTime + 0.14);
+
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(1046, audioCtx.currentTime + 0.18);
+        gain2.gain.setValueAtTime(0.25, audioCtx.currentTime + 0.18);
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.start(audioCtx.currentTime + 0.18);
+        osc2.stop(audioCtx.currentTime + 0.34);
+      } catch (e) {
+        console.log("Ses çalınamadı:", e);
+      }
+    }
+    document.addEventListener("click", sesIzniAc, { once: true });
+    document.addEventListener("touchstart", sesIzniAc, { once: true });
+
     const ogrenciler = [
       [1, "Ahmet Asaf KAYA"], [2, "Azat CÖMERT"], [3, "Ceren KALKAN"], [4, "Damla GÜLPINAR"],
       [5, "Damla İÇÇELİK"], [6, "Defne Nur KÖKEN"], [7, "Elif ERCAN"], [8, "Elif İkra KURT"],
@@ -304,6 +343,7 @@
 
           if (not.id !== sonCalinanId) {
             sonCalinanId = not.id;
+            bipBipCal();
             if (navigator.vibrate) navigator.vibrate([180, 100, 180]);
             canBtn.classList.remove("can-salla"); void canBtn.offsetWidth; canBtn.classList.add("can-salla");
           }
@@ -345,6 +385,7 @@
     };
 
     window.gonder = function(durum, yer, detay) {
+      sesIzniAc();
       const secili = ogrenciler.find(o => String(o[0]) === String(select.value));
       const mesaj = document.getElementById("mesaj");
       if (!secili) {
