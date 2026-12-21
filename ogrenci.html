@@ -14,7 +14,7 @@
 
     .kapsayici { width: 100%; max-width: 480px; }
 
-    /* Üst Bar (Admin ile uyumlu) */
+    /* Üst Bar */
     .ust-bar {
       background: #0b4f8a; color: #fff; padding: 14px 18px; border-radius: 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -66,7 +66,6 @@
       margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px;
     }
 
-    /* Arama + Öğrenci Seçim */
     .arama-input {
       width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
       border-radius: 9px; font-size: 14px; outline: none; background: #f8fafc;
@@ -155,7 +154,6 @@
 <body>
   <div class="kapsayici">
 
-    <!-- Üst Bar -->
     <div class="ust-bar">
       <div>
         <h1>SBF İŞKUR BİLDİRİM & DUYURU PANELİ</h1>
@@ -166,14 +164,12 @@
       </button>
     </div>
 
-    <!-- Yöneticiden Gelen Mesaj Kutusu -->
     <div id="adminNotKutu">
       <div class="not-baslik">📢 Yöneticiden Mesaj (<span id="adminNotSaat"></span>)</div>
       <div id="adminNotMetin"></div>
       <button type="button" class="okudum-btn" onclick="notuOkudum()">✅ Okudum / Anladım</button>
     </div>
 
-    <!-- Ana Form Kartı -->
     <div class="kart">
       <label class="etiket" for="ogrenciAra">Adınız Soyadınız</label>
       <input type="text" id="ogrenciAra" class="arama-input" placeholder="🔍 Hızlı bulmak için isim veya numara yazın..." oninput="ogrenciFiltrele()">
@@ -200,7 +196,6 @@
         </button>
       </div>
 
-      <!-- Detaylı Bildirim Alanı -->
       <div id="detayKutu" class="detay-kutu">
         <div class="detay-baslik">
           <span id="detayBaslikMetin">Detaylı Bildirim</span>
@@ -245,6 +240,15 @@
     const NTFY_DURUM_KANAL = "Sbf_iskur_9x7k_durum";
     const NTFY_DUYURU_KANAL = "Sbf_iskur_9x7k_duyuru";
     const NTFY_OGR_ON_EK = "Sbf_iskur_9x7k_ogr_";
+
+    // CORS hatası vermeyen POST gönderim fonksiyonu
+    function ntfyPost(kanal, mesaj) {
+      return fetch(`https://ntfy.sh/${kanal}`, {
+        method: "POST",
+        mode: "no-cors",
+        body: mesaj
+      });
+    }
 
     const ogrenciler = [
       [1, "Ahmet Asaf KAYA"], [2, "Azat CÖMERT"], [3, "Ceren KALKAN"], [4, "Damla GÜLPINAR"],
@@ -338,15 +342,11 @@
         (detay && detay !== "-" ? ` | 📝 ${detay}` : "") +
         ` (${saatStr})`;
 
-      const panelUrl = `https://ntfy.sh/${NTFY_DURUM_KANAL}/publish?message=${encodeURIComponent(jsonVeri)}&_=${Date.now()}`;
-      const telefonUrl = `https://ntfy.sh/${NTFY_ADMIN_BILDIRIM}/publish?message=${encodeURIComponent(ozetMetin)}&_=${Date.now()}`;
-
       Promise.all([
-        fetch(panelUrl, { cache: "no-store", referrerPolicy: "no-referrer" }),
-        fetch(telefonUrl, { cache: "no-store", referrerPolicy: "no-referrer" })
+        ntfyPost(NTFY_DURUM_KANAL, jsonVeri),
+        ntfyPost(NTFY_ADMIN_BILDIRIM, ozetMetin)
       ])
-        .then(([r1, r2]) => {
-          if (!r1.ok || !r2.ok) throw new Error(`HTTP ${r1.status} / ${r2.status}`);
+        .then(() => {
           mesaj.className = "basarili";
           mesaj.textContent = `✅ Bildiriminiz gönderildi (${secili[1]} → ${durum})`;
           document.getElementById("aciklama").value = "";
@@ -370,8 +370,8 @@
       const okunanlar = JSON.parse(localStorage.getItem("sbf_okunan_notlar") || "[]");
 
       Promise.all([
-        fetch(`https://ntfy.sh/${NTFY_OGR_ON_EK}${no}/json?poll=1&since=12h&_=${Date.now()}`, { cache: "no-store", referrerPolicy: "no-referrer" }).then(r => r.text()).catch(() => ""),
-        fetch(`https://ntfy.sh/${NTFY_DUYURU_KANAL}/json?poll=1&since=12h&_=${Date.now()}`, { cache: "no-store", referrerPolicy: "no-referrer" }).then(r => r.text()).catch(() => "")
+        fetch(`https://ntfy.sh/${NTFY_OGR_ON_EK}${no}/json?poll=1&since=12h&_=${Date.now()}`, { cache: "no-store", referrerPolicy: "no-referrer" }).then(r => r.ok ? r.text() : "").catch(() => ""),
+        fetch(`https://ntfy.sh/${NTFY_DUYURU_KANAL}/json?poll=1&since=12h&_=${Date.now()}`, { cache: "no-store", referrerPolicy: "no-referrer" }).then(r => r.ok ? r.text() : "").catch(() => "")
       ]).then(([tekilText, duyuruText]) => {
         const tumSatirlar = (tekilText + "\n" + duyuruText).trim().split("\n").filter(Boolean);
         let sonMesaj = null;
@@ -419,13 +419,12 @@
       document.getElementById("adminNotKutu").style.display = "none";
       document.getElementById("canRozet").style.display = "none";
       const okunduJson = JSON.stringify({ tip: "not_okundu", no: no, saat: saatStr });
-      fetch(`https://ntfy.sh/${NTFY_DURUM_KANAL}/publish?message=${encodeURIComponent(okunduJson)}&_=${Date.now()}`, {
-        cache: "no-store", referrerPolicy: "no-referrer"
-      });
+      ntfyPost(NTFY_DURUM_KANAL, okunduJson);
     }
 
     notKontrolEt();
-    setInterval(notKontrolEt, 8000);
+    // 429 hız sınırına takılmamak için 20 saniyede bir kontrol et
+    setInterval(notKontrolEt, 20000);
   </script>
 </body>
 </html>
