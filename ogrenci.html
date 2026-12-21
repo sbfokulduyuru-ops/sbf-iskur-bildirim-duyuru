@@ -237,44 +237,52 @@
     const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
     const db = getDatabase(app);
 
-    // Bip-Bip Sesli Uyarı Sistemi (Web Audio API)
+    // Mobil Uyumlu Bip-Bip Sesli Uyarı Sistemi (Web Audio API)
     let audioCtx = null;
-    function sesIzniAc() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
+    async function sesIzniAc() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+      } catch (e) {
+        console.log("Ses izni açılamadı:", e);
       }
     }
-    function bipBipCal() {
+
+    async function bipBipCal() {
       try {
-        sesIzniAc();
+        await sesIzniAc();
+        const simdi = audioCtx.currentTime;
+
         const osc1 = audioCtx.createOscillator();
         const gain1 = audioCtx.createGain();
         osc1.type = "sine";
-        osc1.frequency.setValueAtTime(880, audioCtx.currentTime);
-        gain1.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        osc1.frequency.setValueAtTime(880, simdi);
+        gain1.gain.setValueAtTime(0.35, simdi);
         osc1.connect(gain1);
         gain1.connect(audioCtx.destination);
-        osc1.start();
-        osc1.stop(audioCtx.currentTime + 0.14);
+        osc1.start(simdi);
+        osc1.stop(simdi + 0.14);
 
         const osc2 = audioCtx.createOscillator();
         const gain2 = audioCtx.createGain();
         osc2.type = "sine";
-        osc2.frequency.setValueAtTime(1046, audioCtx.currentTime + 0.18);
-        gain2.gain.setValueAtTime(0.25, audioCtx.currentTime + 0.18);
+        osc2.frequency.setValueAtTime(1046, simdi + 0.18);
+        gain2.gain.setValueAtTime(0.35, simdi + 0.18);
         osc2.connect(gain2);
         gain2.connect(audioCtx.destination);
-        osc2.start(audioCtx.currentTime + 0.18);
-        osc2.stop(audioCtx.currentTime + 0.34);
+        osc2.start(simdi + 0.18);
+        osc2.stop(simdi + 0.34);
       } catch (e) {
         console.log("Ses çalınamadı:", e);
       }
     }
-    document.addEventListener("click", sesIzniAc, { once: true });
-    document.addEventListener("touchstart", sesIzniAc, { once: true });
+
+    document.addEventListener("click", sesIzniAc, { passive: true });
+    document.addEventListener("touchstart", sesIzniAc, { passive: true });
 
     const ogrenciler = [
       [1, "Ahmet Asaf KAYA"], [2, "Azat CÖMERT"], [3, "Ceren KALKAN"], [4, "Damla GÜLPINAR"],
@@ -369,6 +377,7 @@
     window.hazirSec = function(m) { document.getElementById("aciklama").value = m; };
 
     window.kutuAc = function(tip) {
+      sesIzniAc();
       aktifTip = tip;
       document.getElementById("detayKutu").style.display = "block";
       document.getElementById("detayBaslikMetin").textContent =
@@ -418,12 +427,14 @@
     };
 
     window.canTiklandi = function() {
+      sesIzniAc();
       if (!okunmamisVar) { alert("Yeni bir bildiriminiz yok."); return; }
       const kutu = document.getElementById("adminNotKutu");
       kutu.style.display = kutu.style.display === "block" ? "none" : "block";
     };
 
     window.notuOkudum = function() {
+      sesIzniAc();
       if (!select.value) return;
       const no = String(select.value);
       const saatStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
