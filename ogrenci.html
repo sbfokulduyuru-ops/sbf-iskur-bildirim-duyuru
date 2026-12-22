@@ -197,7 +197,7 @@
 
     <!-- Uygulama Olarak Yükle (PWA) Banner -->
     <div id="pwaBanner" class="pwa-banner">
-      <span>📲 <strong>Uygulama olarak yükleyin:</strong> Ekran kapalıyken bildirimler daha hızlı düşer.</span>
+      <span>📲 <strong>Uygulama olarak yükleyin:</strong> Ekran kapalıyken bildirimler ve kırmızı simge rozeti daha iyi çalışır.</span>
       <button type="button" class="pwa-yukle-btn" onclick="pwaYukle()">Yükle</button>
     </div>
 
@@ -222,7 +222,7 @@
       </div>
 
       <div class="pil-ipucu">
-        💡 <strong>İpucu:</strong> Ekran kapalıyken bildirim gelmiyorsa telefonun <em>Ayarlar → Uygulamalar → Chrome → Pil</em> bölümünden <strong>Kısıtlanmamış</strong> seçin.
+        💡 <strong>İpucu:</strong> Ekran kapalıyken bildirim gelmiyorsa telefonun <em>Ayarlar → Uygulamalar → Chrome → Pil</em> bölümünden <strong>Kısıtlanmamış</strong> seçin. Rozet için <em>Uygulama simgesi rozetleri</em> ayarını açık tutun.
       </div>
 
       <div class="not-kutu" id="notKutu">
@@ -306,17 +306,58 @@
       banner.style.display = "flex";
     };
 
-    // Uygulama açıkken gelen yeni not için yerel bildirim + titreşim fallback'i
+    // Kısayol ikonuna kırmızı bildirim sayısı/noktası koyar veya temizler
+    function uygulamaRozetGuncelle(sayi) {
+      try {
+        if ("setAppBadge" in navigator) {
+          if (sayi > 0) {
+            navigator.setAppBadge(sayi).catch(() => {});
+          } else if ("clearAppBadge" in navigator) {
+            navigator.clearAppBadge().catch(() => {});
+          }
+        }
+      } catch (e) {}
+    }
+
+    // Kısa bip-bip uyarı sesi çalar
+    function bipSesiCal() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const simdi = ctx.currentTime;
+
+        const osc1 = ctx.createOscillator();
+        const g1 = ctx.createGain();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(880, simdi);
+        g1.gain.setValueAtTime(0.3, simdi);
+        osc1.connect(g1); g1.connect(ctx.destination);
+        osc1.start(simdi); osc1.stop(simdi + 0.14);
+
+        const osc2 = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(1046, simdi + 0.18);
+        g2.gain.setValueAtTime(0.3, simdi + 0.18);
+        osc2.connect(g2); g2.connect(ctx.destination);
+        osc2.start(simdi + 0.18); osc2.stop(simdi + 0.34);
+      } catch (e) {}
+    }
+
+    // Yeni not geldiğinde rozet + bip + titreşim + sistem bildirimi
     function yerelBildirimGoster(baslik, mesaj) {
       try {
-        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        uygulamaRozetGuncelle(1);
+        bipSesiCal();
+        if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
         if (typeof Notification !== "undefined" && Notification.permission === "granted" && "serviceWorker" in navigator) {
           navigator.serviceWorker.ready.then((reg) => {
             reg.showNotification(baslik, {
               body: mesaj,
               tag: "sbf-iskur-not",
               renotify: true,
-              vibrate: [200, 100, 200]
+              vibrate: [250, 100, 250]
             });
           });
         }
@@ -393,9 +434,11 @@
           if (String(mevcutNot.okundu || "").startsWith("Evet")) {
             okunduBtn.disabled = true;
             okunduBtn.textContent = `✅ Okundu (${String(mevcutNot.okundu).replace("Evet ", "")})`;
+            uygulamaRozetGuncelle(0);
           } else {
             okunduBtn.disabled = false;
             okunduBtn.textContent = "✅ Okudum, Onayla";
+            uygulamaRozetGuncelle(1);
             if (mevcutNot.id && sonGorulenNotId !== mevcutNot.id) {
               sonGorulenNotId = mevcutNot.id;
               yerelBildirimGoster("📢 SBF İŞKUR Notunuz Var", mevcutNot.metin);
@@ -404,6 +447,7 @@
           notKutu.style.display = "block";
         } else {
           notKutu.style.display = "none";
+          uygulamaRozetGuncelle(0);
         }
       });
 
@@ -425,6 +469,7 @@
       localStorage.removeItem("sbf_secili_no");
       if (aktifNotDinleyici) { aktifNotDinleyici(); aktifNotDinleyici = null; }
       if (aktifDurumDinleyici) { aktifDurumDinleyici(); aktifDurumDinleyici = null; }
+      uygulamaRozetGuncelle(0);
       document.getElementById("islemEkrani").style.display = "none";
       document.getElementById("secimEkrani").style.display = "block";
     };
@@ -442,7 +487,9 @@
       const saatStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
       update(ref(db, `notlar/${seciliOgrenci.no}`), {
         okundu: `Evet ${saatStr}`
-      }).catch(err => alert("Hata: " + err.message));
+      })
+        .then(() => uygulamaRozetGuncelle(0))
+        .catch(err => alert("Hata: " + err.message));
     };
 
     window.durumGonder = async function(durum) {
