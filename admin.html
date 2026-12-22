@@ -8,7 +8,6 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
     body { margin: 0; min-height: 100vh; background: #f1f5f9; color: #1e293b; }
 
-    /* Giriş Ekranı */
     #loginEkrani {
       position: fixed; inset: 0;
       background: linear-gradient(135deg, #5e2a6e 0%, #9b2242 50%, #c8102e 100%);
@@ -36,7 +35,6 @@
     .login-btn:hover { background: #1d4ed8; }
     #loginHata { color: #dc2626; font-size: 13px; font-weight: bold; margin-top: 10px; display: none; }
 
-    /* Ana Kontrol Paneli */
     #panelEkrani { display: none; padding: 20px; max-width: 1420px; margin: 0 auto; }
     .ust-bar {
       background: #0b4f8a; color: #fff; padding: 16px 22px; border-radius: 12px;
@@ -47,7 +45,6 @@
     .ust-butonlar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .cikis-btn { background: #dc2626; color: #fff; border: none; padding: 8px 13px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
 
-    /* Çan & Bildirim */
     .can-wrapper { position: relative; }
     .can-btn {
       background: #1e3a8a; color: #fff; border: 1px solid rgba(255,255,255,0.35);
@@ -74,7 +71,6 @@
     .bildirim-item.yeni { background: #fef9c3; }
     .bildirim-saat { color: #64748b; font-size: 11px; float: right; }
 
-    /* Toplu Duyuru */
     .duyuru-bar {
       background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
       padding: 12px 15px; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
@@ -85,7 +81,6 @@
     .duyuru-btn.wa:hover { background: #15803d; }
     #topluDurum { font-size: 13px; font-weight: bold; }
 
-    /* Sayaçlar & Arama */
     .sayac-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; align-items: center; }
     .sayac-btn {
       border: 1px solid transparent; padding: 8px 13px; border-radius: 8px; color: #fff;
@@ -101,7 +96,6 @@
     }
     .arama-kutu:focus { border-color: #2563eb; }
 
-    /* Tablo Görünümü */
     .tablo-kapsayici {
       background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
       overflow-x: auto; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
@@ -118,7 +112,7 @@
     tbody td { padding: 9px 12px; vertical-align: middle; }
 
     .no-sutun { width: 46px; color: #64748b; font-weight: 600; }
-    .kisi-hucre { display: flex; align-items: center; gap: 10px; }
+    .kisi-hucre { display: flex; align-items: center; gap: 8px; }
     .avatar-kutu {
       width: 34px; height: 34px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
       cursor: pointer; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center;
@@ -126,6 +120,14 @@
     .avatar-kutu.erkek { border-color: #bfdbfe; background: #eff6ff; }
     .avatar-kutu.bayan { border-color: #fecaca; background: #fef2f2; }
     .avatar-kutu img, .avatar-kutu svg { width: 100%; height: 100%; object-fit: cover; }
+
+    .avatar-duzenle-btn {
+      padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 6px;
+      background: #fff; font-size: 12px; cursor: pointer; flex-shrink: 0;
+      line-height: 1; transition: background 0.15s;
+    }
+    .avatar-duzenle-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+
     .kisi-isim { font-weight: 600; color: #0f172a; }
     .erkek-isim { color: #1d4ed8; }
     .bayan-isim { color: #be123c; }
@@ -141,60 +143,40 @@
     .rozet.Çıkış { background: #e2e8f0; color: #334155; }
     .rozet.Bekliyor { background: #f1f5f9; color: #64748b; }
 
-    /* Günlük Bildirim Geçmişi Kutucuğu (Tooltip) */
+    .yer-hucre-flex { display: inline-flex; align-items: center; gap: 6px; }
+
     .gecmis-tooltip {
-      display: none;
-      position: fixed;
-      z-index: 2000;
-      width: 330px;
-      max-height: 360px;
-      overflow-y: auto;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
-      padding: 0;
-      font-size: 12px;
-      color: #1e293b;
-      pointer-events: auto;
+      display: none; position: fixed; z-index: 2000; width: 340px; max-height: 360px;
+      overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22); padding: 0; font-size: 12px;
+      color: #1e293b; pointer-events: auto;
     }
     .gt-baslik {
-      background: #0b4f8a;
-      color: #fff;
-      padding: 9px 12px;
-      font-weight: 700;
-      font-size: 12.5px;
-      position: sticky;
-      top: 0;
-      border-radius: 9px 9px 0 0;
+      background: #0b4f8a; color: #fff; padding: 9px 12px; font-weight: 700;
+      font-size: 12.5px; position: sticky; top: 0; border-radius: 9px 9px 0 0;
     }
     .gt-gun {
-      background: #f1f5f9;
-      color: #334155;
-      font-weight: 700;
-      font-size: 11.5px;
-      padding: 5px 12px;
-      border-top: 1px solid #e2e8f0;
-      border-bottom: 1px solid #e2e8f0;
+      background: #f1f5f9; color: #334155; font-weight: 700; font-size: 11.5px;
+      padding: 5px 12px; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;
     }
     .gt-kayit {
-      padding: 7px 12px;
-      border-bottom: 1px solid #f1f5f9;
-      line-height: 1.4;
+      padding: 7px 10px 7px 12px; border-bottom: 1px solid #f1f5f9; line-height: 1.4;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .gt-kayit:last-child { border-bottom: none; }
-    .gt-saat {
-      font-weight: 700;
-      color: #0b4f8a;
-      margin-right: 6px;
+    .gt-kayit-metin { flex: 1; }
+    .gt-saat { font-weight: 700; color: #0b4f8a; margin-right: 6px; }
+    .gt-bos { padding: 14px 12px; text-align: center; color: #64748b; }
+
+    .cop-btn {
+      background: transparent; border: none; color: #94a3b8; cursor: pointer;
+      font-size: 13.5px; padding: 3px 5px; border-radius: 5px; flex-shrink: 0;
+      line-height: 1; transition: color 0.15s, background 0.15s;
     }
-    .gt-bos {
-      padding: 14px 12px;
-      text-align: center;
-      color: #64748b;
-    }
+    .cop-btn:hover { color: #dc2626; background: #fee2e2; }
 
     .not-hucre { font-size: 12px; color: #713f12; max-width: 240px; }
+    .not-satir-flex { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
     .not-okundu-evet { color: #15803d; font-weight: 700; font-size: 11px; }
     .not-okundu-hayir { color: #b91c1c; font-weight: 700; font-size: 11px; }
 
@@ -208,9 +190,7 @@
     .tekil-btn.wa-tekil { background: #16a34a; color: #fff; border-color: #16a34a; }
     .tekil-btn.wa-tekil:hover { background: #15803d; }
     .tekil-btn.wa-pasif { background: #e2e8f0; color: #94a3b8; border-color: #cbd5e1; cursor: not-allowed; }
-    .tekil-btn.duzenle { color: #334155; }
 
-    /* Modal (Kişi Ekle / Düzenle) */
     .modal-arka {
       display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       z-index: 1200; align-items: center; justify-content: center; padding: 16px;
@@ -269,6 +249,9 @@
             </div>
           </div>
         </div>
+        <button class="cikis-btn" style="background:#0284c7;" onclick="onesignalKeyAyarla()" title="OneSignal REST API Key'i tarayıcıda kaydet">🔑 Push Anahtarı</button>
+        <button class="cikis-btn" style="background:#b91c1c;" onclick="tumMesajlariSil()" title="Tüm öğrencilerin not ve güncel durum/yer bildirimlerini temizle">🗑️ Tüm Mesajları Sil</button>
+        <button class="cikis-btn" style="background:#0f766e;" onclick="telefonlariYukle()" title="45 öğrencinin telefon numaralarını veritabanına aktar">📞 Telefonları Yükle</button>
         <button class="cikis-btn" style="background:#7c3aed;" onclick="kisiModalAc(null)">➕ Yeni Kişi Ekle</button>
         <button class="cikis-btn" style="background:#2563eb;" onclick="anaSayfayaDon()">🏠 Ana Sayfa</button>
         <button class="cikis-btn" style="background:#16a34a;" onclick="verileriYenile()">↻ Yenile</button>
@@ -279,7 +262,7 @@
     <div class="duyuru-bar">
       <strong style="color:#0b4f8a; font-size:13px;">📢 Tümüne Not / Duyuru:</strong>
       <input type="text" id="topluNotInput" placeholder="Örn: Saat 15:00'te tüm öğrenciler konferans salonuna geçsin...">
-      <button class="duyuru-btn" onclick="topluNotGonder()">Tümüne Gönder</button>
+      <button class="duyuru-btn" onclick="topluNotGonder()">Tümüne Gönder (+Push)</button>
       <button class="duyuru-btn wa" onclick="whatsappGrubaGonder()">📱 Gruba Paylaş</button>
       <span id="topluDurum"></span>
     </div>
@@ -316,12 +299,10 @@
     <div class="footer">© 2026 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.</div>
   </div>
 
-  <!-- Fare üzerine gelince açılan günlük bildirim geçmişi kutucuğu -->
   <div id="gecmisTooltip" class="gecmis-tooltip"
        onmouseenter="tooltipUzerinde=true;"
        onmouseleave="tooltipUzerinde=false; gecmisGizle();"></div>
 
-  <!-- Kişi Ekle / Düzenle Modalı -->
   <div id="kisiModal" class="modal-arka">
     <div class="modal-kutu">
       <h3 id="modalBaslik">Yeni Kişi Ekle</h3>
@@ -361,11 +342,53 @@
     const FIREBASE_DB_URL = "https://sbf-iskur-bildirim-duyuru-default-rtdb.europe-west1.firebasedatabase.app";
     const OGRENCI_SAYFA_URL = "https://sbfokulduyuru-ops.github.io/sbf-iskur-bildirim-duyuru/ogrenci.html";
     const SISTEM_SIFRESI = "12345";
+    const ONESIGNAL_APP_ID = "c69fa324-cb8d-4bcc-abb9-8c234dc3d793";
 
     const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
     const db = getDatabase(app);
 
-    // Bip-Bip Sesli Uyarı Sistemi
+    window.onesignalKeyAyarla = function() {
+      const mevcut = localStorage.getItem("sbf_onesignal_api_key") || "";
+      const yeni = prompt("OneSignal REST API Key'inizi yapıştırın (os_v2_app_...):", mevcut);
+      if (yeni !== null && yeni.trim() !== "") {
+        localStorage.setItem("sbf_onesignal_api_key", yeni.trim());
+        alert("✅ OneSignal REST API Key bu tarayıcıda güvenle kaydedildi!");
+      }
+    };
+
+    async function oneSignalPushGonder(baslik, mesaj, hedefNo = null) {
+      const apiKey = localStorage.getItem("sbf_onesignal_api_key");
+      if (!apiKey) {
+        console.warn("OneSignal API Key girilmemiş. Üstteki 'Push Anahtarı' butonundan ekleyin.");
+        return { ok: false, reason: "NO_KEY" };
+      }
+      const body = {
+        app_id: ONESIGNAL_APP_ID,
+        headings: { en: baslik, tr: baslik },
+        contents: { en: mesaj, tr: mesaj },
+        url: OGRENCI_SAYFA_URL
+      };
+      if (hedefNo !== null) {
+        body.include_aliases = { external_id: [String(hedefNo)] };
+        body.target_channel = "push";
+      } else {
+        body.included_segments = ["All"];
+      }
+      try {
+        const res = await fetch("https://api.onesignal.com/notifications", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Key " + apiKey
+          },
+          body: JSON.stringify(body)
+        });
+        return { ok: res.ok, status: res.status };
+      } catch (err) {
+        return { ok: false, error: err.message };
+      }
+    }
+
     let audioCtx = null;
     async function sesIzniAc() {
       try {
@@ -396,18 +419,51 @@
     document.addEventListener("touchstart", sesIzniAc, { passive: true });
 
     const varsayilanListe = [
-      [1, "Ahmet Asaf KAYA"], [2, "Azat CÖMERT"], [3, "Ceren KALKAN"], [4, "Damla GÜLPINAR"],
-      [5, "Damla İÇÇELİK"], [6, "Defne Nur KÖKEN"], [7, "Elif ERCAN"], [8, "Elif İkra KURT"],
-      [9, "Ercan ÖZKAN"], [10, "Esin GÖZTAŞ"], [11, "Esma Nur ÖZYURT"], [12, "Ezgi DEMİR"],
-      [13, "Gizem TURAN"], [14, "Gülser Elif KIVRAK"], [15, "Hatice BİRCAN"], [16, "Hatice Gizem TÜFEKCİOĞLU"],
-      [17, "Hatice Kübra ŞAHİN"], [18, "Hatice ŞAHİN"], [19, "Havva ÇELİK"], [20, "Havva Nur KAYIKLIK"],
-      [21, "Hüseyin Mert ZOLRLI"], [22, "İlyas TEMEL"], [23, "İnanç BAYKUŞ"], [24, "Kübra ASLAN"],
-      [25, "Mehmet Ali DOĞAN"], [26, "Mehmet ÇAĞLAR"], [27, "Mehmet Raşit KARA"], [28, "Melek Nisa NANE"],
-      [29, "Melek TÜFEKÇİ"], [30, "Meryem YİĞİT"], [31, "Nisa DEMİRCAN"], [32, "Özer Nuri ÖZERLİ"],
-      [33, "Raziye BAŞER"], [34, "Rojbin KAYA"], [35, "Rümeysa MERAL"], [36, "Saadet AKŞİT"],
-      [37, "Saniye ÇETİN"], [38, "Sevim ŞAHİN"], [39, "Sidal KILINÇ"], [40, "Sultan ATEŞKAN"],
-      [41, "Sultan GÜN"], [42, "Şerife Ezgi TOPAKCI"], [43, "Yusuf Mirza YILMAZ"], [44, "Zehra AKAN"],
-      [45, "Zeynep Sena KAYA"]
+      [1, "Ahmet Asaf KAYA", "0543 631 89 00"],
+      [2, "Azat CÖMERT", "0542 357 23 01"],
+      [3, "Ceren KALKAN", "0542 360 54 23"],
+      [4, "Damla GÜLPINAR", "0536 646 77 45"],
+      [5, "Damla İÇÇELİK", "0554 174 68 75"],
+      [6, "Defne Nur KÖKEN", "0551 054 70 74"],
+      [7, "Elif ERCAN", "0537 014 29 98"],
+      [8, "Elif İkra KURT", "0507 929 86 99"],
+      [9, "Ercan ÖZKAN", "0537 041 49 16"],
+      [10, "Esin GÖZTAŞ", "0553 913 29 79"],
+      [11, "Esma Nur ÖZYURT", "0552 418 28 52"],
+      [12, "Ezgi DEMİR", "0552 233 89 56"],
+      [13, "Gizem TURAN", "0546 461 73 15"],
+      [14, "Gülser Elif KIVRAK", "0545 248 18 48"],
+      [15, "Hatice BİRCAN", "0506 714 21 86"],
+      [16, "Hatice Gizem TÜFEKCİOĞLU", "0541 372 89 47"],
+      [17, "Hatice Kübra ŞAHİN", "0551 001 75 07"],
+      [18, "Hatice ŞAHİN", "0538 347 37 09"],
+      [19, "Havva ÇELİK", "0546 925 40 21"],
+      [20, "Havva Nur KAYIKLIK", "0552 663 75 09"],
+      [21, "Hüseyin Mert ZOLRLI", "0546 780 54 73"],
+      [22, "İlyas TEMEL", "0542 529 41 65"],
+      [23, "İnanç BAYKUŞ", "0545 611 61 02"],
+      [24, "Kübra ASLAN", "0551 344 71 21"],
+      [25, "Mehmet Ali DOĞAN", "0534 067 90 05"],
+      [26, "Mehmet ÇAĞLAR", "0552 820 58 75"],
+      [27, "Mehmet Raşit KARA", "0535 942 39 22"],
+      [28, "Melek Nisa NANE", "0534 260 56 50"],
+      [29, "Melek TÜFEKÇİ", "0530 826 61 98"],
+      [30, "Meryem YİĞİT", "0505 370 85 84"],
+      [31, "Nisa DEMİRCAN", "0553 764 69 64"],
+      [32, "Özer Nuri ÖZERLİ", "0542 460 57 56"],
+      [33, "Raziye BAŞER", "0533 196 97 13"],
+      [34, "Rojbin KAYA", "0544 869 09 34"],
+      [35, "Rümeysa MERAL", "0535 495 18 86"],
+      [36, "Saadet AKŞİT", "0546 189 73 22"],
+      [37, "Saniye ÇETİN", "0552 553 42 46"],
+      [38, "Sevim ŞAHİN", "0553 305 26 09"],
+      [39, "Sidal KILINÇ", "0537 676 41 62"],
+      [40, "Sultan ATEŞKAN", "0544 765 71 32"],
+      [41, "Sultan GÜN", "0554 280 48 36"],
+      [42, "Şerife Ezgi TOPAKCI", "0536 657 42 25"],
+      [43, "Yusuf Mirza YILMAZ", "0554 164 64 22"],
+      [44, "Zehra AKAN", "0541 575 04 54"],
+      [45, "Zeynep Sena KAYA", "0538 768 66 89"]
     ];
     const varsayilanErkekler = new Set([1, 2, 9, 21, 22, 23, 25, 26, 27, 32, 43]);
 
@@ -418,22 +474,66 @@
     try { fotoHarita = JSON.parse(localStorage.getItem("sbf_ogrenci_fotolar") || "{}"); } catch (e) {}
 
     let ogrenciHarita = {}, canliHarita = {}, notHarita = {}, gecmisHarita = {}, oncekiDurumImzasi = {};
-    let aktifFotoNo = null, duzenlenenNo = null;
+    let aktifFotoNo = null, duzenlenenNo = null, aktifTooltipNo = null, aktifTooltipEl = null;
     let bildirimGecmisi = [], okunmamisSayisi = 0, ilkYukleme = true, aktifFiltre = "HEPSI", dinlemeBasladi = false;
-    const sira = { "Ders": 1, "Diğer": 2, "Birimde": 3, "Çıkış": 4, "Bekliyor": 5 };
 
-    // Tooltip durum değişkenleri
     window.tooltipUzerinde = false;
     let gizleTimer = null;
 
+    window.telefonlariYukle = function() {
+      if (!confirm("45 öğrencinin telefon numaraları Firebase veritabanına kaydedilsin mi?")) return;
+      const guncellemeler = {};
+      varsayilanListe.forEach(([no, ad, tel]) => {
+        guncellemeler[`ogrenciler/${no}/tel`] = tel;
+      });
+      update(ref(db), guncellemeler)
+        .then(() => alert("✅ 45 öğrencinin telefon numaraları başarıyla kaydedildi!"))
+        .catch(err => alert("❌ Hata: " + err.message));
+    };
+
+    window.gecmisKayitSil = function(no, key) {
+      if (!confirm("Bu bildirimi kalıcı olarak silmek istiyor musunuz?")) return;
+      remove(ref(db, `gecmis/${no}/${key}`))
+        .then(() => {
+          if (gecmisHarita[String(no)]) delete gecmisHarita[String(no)][key];
+          if (aktifTooltipEl && aktifTooltipNo === no) gecmisGoster(aktifTooltipEl, no);
+        })
+        .catch(err => alert("❌ Silinemedi: " + err.message));
+    };
+
+    window.durumSil = function(no) {
+      if (!confirm("Bu öğrencinin güncel durum ve yer bilgisini silmek istiyor musunuz?")) return;
+      remove(ref(db, `durumlar/${no}`))
+        .catch(err => alert("❌ Silinemedi: " + err.message));
+    };
+
+    window.notSil = function(no) {
+      if (!confirm("Bu öğrenciye ait son not/mesajı silmek istiyor musunuz?")) return;
+      remove(ref(db, `notlar/${no}`))
+        .catch(err => alert("❌ Silinemedi: " + err.message));
+    };
+
+    window.tumMesajlariSil = function() {
+      if (!confirm("⚠️ Tüm öğrencilerin not/mesajları VE güncel durum/yer bildirimleri silinecek. Onaylıyor musunuz?")) return;
+      Promise.all([
+        remove(ref(db, "notlar")),
+        remove(ref(db, "durumlar"))
+      ])
+        .then(() => alert("✅ Tüm mesajlar ve güncel durum/yer bildirimleri temizlendi."))
+        .catch(err => alert("❌ Hata: " + err.message));
+    };
+
     window.gecmisGoster = function(el, no) {
       if (gizleTimer) { clearTimeout(gizleTimer); gizleTimer = null; }
+      aktifTooltipEl = el;
+      aktifTooltipNo = no;
       const kutu = document.getElementById("gecmisTooltip");
       const kisi = ogrenciHarita[String(no)];
       const ad = kisi ? kisi.ad : `Öğrenci ${no}`;
       const kayitObj = gecmisHarita[String(no)] || {};
-      const kayitlar = Object.values(kayitObj)
-        .filter(k => k && k.durum)
+      const kayitlar = Object.entries(kayitObj)
+        .filter(([k, v]) => v && v.durum)
+        .map(([k, v]) => ({ ...v, _key: k }))
         .sort((a, b) => (b.zamanDamgasi || 0) - (a.zamanDamgasi || 0));
 
       let icerik = `<div class="gt-baslik">🕒 ${no} - ${ad} (Tüm Bildirimler)</div>`;
@@ -442,12 +542,11 @@
         const mevcut = canliHarita[String(no)];
         if (mevcut && mevcut.durum && mevcut.durum !== "Bekliyor") {
           icerik += `<div class="gt-gun">${mevcut.tarih || "Bugün"}${mevcut.gun ? " - " + mevcut.gun : ""}</div>`;
-          icerik += `<div class="gt-kayit"><span class="gt-saat">${mevcut.saat || "-"}</span><strong>${mevcut.durum}</strong>${mevcut.yer && mevcut.yer !== "-" ? " • " + mevcut.yer : ""}${mevcut.detay && mevcut.detay !== "-" ? " (" + mevcut.detay + ")" : ""}</div>`;
+          icerik += `<div class="gt-kayit"><div class="gt-kayit-metin"><span class="gt-saat">${mevcut.saat || "-"}</span><strong>${mevcut.durum}</strong>${mevcut.yer && mevcut.yer !== "-" ? " • " + mevcut.yer : ""}${mevcut.detay && mevcut.detay !== "-" ? " (" + mevcut.detay + ")" : ""}</div></div>`;
         } else {
           icerik += `<div class="gt-bos">Henüz kayıtlı bildirim geçmişi yok.</div>`;
         }
       } else {
-        // Tarih & güne göre grupla
         const gruplar = {};
         kayitlar.forEach(k => {
           const baslik = `${k.tarih || "Tarihsiz"}${k.gun ? " " + k.gun : ""}`;
@@ -458,8 +557,11 @@
           icerik += `<div class="gt-gun">📅 ${gunBaslik}</div>`;
           gruplar[gunBaslik].forEach(k => {
             icerik += `<div class="gt-kayit">
-              <span class="gt-saat">${k.saat || "-"}</span>
-              <strong>${k.durum}</strong>${k.yer && k.yer !== "-" ? " • " + k.yer : ""}${k.detay && k.detay !== "-" ? " (" + k.detay + ")" : ""}
+              <div class="gt-kayit-metin">
+                <span class="gt-saat">${k.saat || "-"}</span>
+                <strong>${k.durum}</strong>${k.yer && k.yer !== "-" ? " • " + k.yer : ""}${k.detay && k.detay !== "-" ? " (" + k.detay + ")" : ""}
+              </div>
+              <button type="button" class="cop-btn" title="Bu bildirimi sil" onclick="gecmisKayitSil(${no}, '${k._key}')">🗑️</button>
             </div>`;
           });
         });
@@ -471,7 +573,7 @@
       const rect = el.getBoundingClientRect();
       let left = rect.left;
       let top = rect.bottom + 6;
-      if (left + 330 > window.innerWidth - 10) left = window.innerWidth - 340;
+      if (left + 340 > window.innerWidth - 10) left = window.innerWidth - 350;
       if (top + 360 > window.innerHeight - 10) top = Math.max(10, rect.top - Math.min(kutu.offsetHeight, 360) - 6);
       kutu.style.left = Math.max(10, left) + "px";
       kutu.style.top = top + "px";
@@ -502,11 +604,11 @@
         const data = snapshot.val();
         if (!data || Object.keys(data).length === 0) {
           const baslangic = {};
-          varsayilanListe.forEach(([no, ad]) => {
+          varsayilanListe.forEach(([no, ad, tel]) => {
             baslangic[String(no)] = {
               no: no,
               ad: ad,
-              tel: "",
+              tel: tel || "",
               cinsiyet: varsayilanErkekler.has(no) ? "E" : "K"
             };
           });
@@ -736,20 +838,30 @@
         : bildirimGecmisi.map(b => `<div class="bildirim-item ${b.yeni ? 'yeni' : ''}"><span class="bildirim-saat">${b.saat}</span><strong>${b.no} - ${b.ad}</strong><br>${b.durum}${b.yer && b.yer !== "-" ? " • 📍 " + b.yer : ""}</div>`).join("");
     }
 
-    window.tekilNotGonder = function(no, ad) {
+    window.tekilNotGonder = async function(no, ad) {
       const not = prompt(`${no} - ${ad} adlı öğrenciye gönderilecek notu yazın:`);
       if (not === null || !not.trim()) return;
       const saatStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
       const id = String(Date.now());
 
-      set(ref(db, `notlar/${no}`), {
-        id: id, metin: not.trim(), saat: saatStr, okundu: "Hayır"
-      })
-        .then(() => alert(`✅ Not gönderildi: ${ad}`))
-        .catch(err => alert(`❌ Gönderilemedi: ${err.message}`));
+      try {
+        await set(ref(db, `notlar/${no}`), {
+          id: id, metin: not.trim(), saat: saatStr, okundu: "Hayır"
+        });
+        const pushRes = await oneSignalPushGonder("📢 SBF İŞKUR Notunuz Var", not.trim(), no);
+        if (pushRes.ok) {
+          alert(`✅ Not ve telefon bildirimi gönderildi: ${ad}`);
+        } else if (pushRes.reason === "NO_KEY") {
+          alert(`✅ Not kaydedildi: ${ad}\n(Telefon bildirimi için üstteki "Push Anahtarı" butonuna API Key'inizi girin.)`);
+        } else {
+          alert(`✅ Not kaydedildi: ${ad}\n(Push gönderilemedi: ${pushRes.status || pushRes.error})`);
+        }
+      } catch (err) {
+        alert(`❌ Gönderilemedi: ${err.message}`);
+      }
     };
 
-    window.topluNotGonder = function() {
+    window.topluNotGonder = async function() {
       const input = document.getElementById("topluNotInput");
       const not = input.value.trim();
       const durumEl = document.getElementById("topluDurum");
@@ -766,16 +878,23 @@
         };
       });
 
-      update(ref(db), guncellemeler)
-        .then(() => {
+      try {
+        await update(ref(db), guncellemeler);
+        const pushRes = await oneSignalPushGonder("📢 SBF İŞKUR Duyuru", not, null);
+        if (pushRes.ok) {
           durumEl.style.color = "#16a34a";
-          durumEl.textContent = "✅ Tümüne gönderildi! (WhatsApp'ta paylaşabilirsiniz)";
-          setTimeout(() => { durumEl.textContent = ""; }, 5000);
-        })
-        .catch(err => {
-          durumEl.style.color = "#dc2626";
-          durumEl.textContent = "❌ Gönderilemedi: " + err.message;
-        });
+          durumEl.textContent = "✅ Tümüne kaydedildi ve telefon bildirimi gönderildi!";
+        } else {
+          durumEl.style.color = "#d97706";
+          durumEl.textContent = pushRes.reason === "NO_KEY"
+            ? "✅ Firebase'e kaydedildi (Push için 'Push Anahtarı' ekleyin)"
+            : "✅ Firebase'e kaydedildi (Push hatası)";
+        }
+        setTimeout(() => { durumEl.textContent = ""; }, 5000);
+      } catch (err) {
+        durumEl.style.color = "#dc2626";
+        durumEl.textContent = "❌ Gönderilemedi: " + err.message;
+      }
     };
 
     window.whatsappGrubaGonder = function() {
@@ -820,7 +939,8 @@
       document.getElementById("cntCikis").textContent = `Çıkış: ${cCikis}`;
       document.getElementById("cntBekle").textContent = `Bekliyor: ${cBekle}`;
 
-      birlesik.sort((a, b) => (sira[a.durum] || 6) - (sira[b.durum] || 6) || a.no - b.no);
+      birlesik.sort((a, b) => a.ad.localeCompare(b.ad, "tr-TR"));
+
       const suzulmus = birlesik.filter(o =>
         (aktifFiltre === "HEPSI" || o.durum === aktifFiltre) &&
         `${o.no} ${o.ad} ${o.tel} ${o.yer} ${o.detay} ${o.durum}`.toLocaleLowerCase("tr-TR").includes(arama)
@@ -837,11 +957,23 @@
         const avatarIcerik = kayitliFoto ? `<img src="${kayitliFoto}">` : (erkekMi ? erkekSiluet : bayanSiluet);
         const telVarMi = waNumaraTemizle(o.tel) !== "";
 
+        const yerHtml = o.yer && o.yer !== "-"
+          ? `<div class="yer-hucre-flex">
+               <span>${o.yer}</span>
+               <button type="button" class="cop-btn" title="Bu durum/yer bilgisini sil" onclick="durumSil(${o.no})">🗑️</button>
+             </div>`
+          : "—";
+
         const notHtml = o.adminNot
-          ? `<div>${o.adminNot} <span style="color:#64748b;">(${o.notSaat || "-"})</span></div>
-             <span class="${String(o.notOkundu).startsWith('Evet') ? 'not-okundu-evet' : 'not-okundu-hayir'}">
-               ${String(o.notOkundu).startsWith('Evet') ? '✅ Okundu ' + o.notOkundu.replace('Evet ', '') : '⏳ Okunmadı'}
-             </span>`
+          ? `<div class="not-satir-flex">
+               <div>
+                 <div>${o.adminNot} <span style="color:#64748b;">(${o.notSaat || "-"})</span></div>
+                 <span class="${String(o.notOkundu).startsWith('Evet') ? 'not-okundu-evet' : 'not-okundu-hayir'}">
+                   ${String(o.notOkundu).startsWith('Evet') ? '✅ Okundu ' + o.notOkundu.replace('Evet ', '') : '⏳ Okunmadı'}
+                 </span>
+               </div>
+               <button type="button" class="cop-btn" title="Bu notu sil" onclick="notSil(${o.no})">🗑️</button>
+             </div>`
           : `<span style="color:#94a3b8;">—</span>`;
 
         return `
@@ -850,6 +982,7 @@
             <td>
               <div class="kisi-hucre">
                 <div class="avatar-kutu ${erkekMi ? 'erkek' : 'bayan'}" title="Fotoğraf değiştir" onclick="fotoSecBaslat(${o.no})">${avatarIcerik}</div>
+                <button type="button" class="avatar-duzenle-btn" title="İsim/Telefon düzenle veya sil" onclick="kisiModalAc(${o.no})">✏️</button>
                 <div>
                   <div class="kisi-isim ${erkekMi ? 'erkek-isim' : 'bayan-isim'}">${o.ad}</div>
                   <div class="tel-metin">${o.tel ? "📱 " + o.tel : "Telefon yok"}</div>
@@ -861,15 +994,14 @@
                     onmouseenter="gecmisGoster(this, ${o.no})"
                     onmouseleave="gecmisGizle()">${o.durum}</span>
             </td>
-            <td>${o.yer !== "-" ? o.yer : "—"}</td>
+            <td>${yerHtml}</td>
             <td>${o.detay !== "-" ? o.detay : "—"}</td>
             <td style="white-space:nowrap; color:#64748b;">${o.saat !== "-" ? o.saat : "—"}</td>
             <td class="not-hucre">${notHtml}</td>
             <td style="text-align:right;">
               <div class="islem-grubu">
-                <button class="tekil-btn" title="Uygulama içi not gönder" onclick='tekilNotGonder(${o.no}, ${JSON.stringify(o.ad)})'>💬 Not</button>
-                <button class="tekil-btn ${telVarMi ? 'wa-tekil' : 'wa-pasif'}" title="${telVarMi ? 'WhatsApp mesajı aç' : 'Önce Düzenle ile telefon ekleyin'}" onclick="birebirWhatsapp(${o.no})">📱 WA</button>
-                <button class="tekil-btn duzenle" title="İsim/Telefon düzenle veya sil" onclick="kisiModalAc(${o.no})">✏️</button>
+                <button class="tekil-btn" title="Uygulama içi not + telefon bildirimi gönder" onclick='tekilNotGonder(${o.no}, ${JSON.stringify(o.ad)})'>💬 Not</button>
+                <button class="tekil-btn ${telVarMi ? 'wa-tekil' : 'wa-pasif'}" title="${telVarMi ? 'WhatsApp mesajı aç' : 'Önce kalem simgesiyle telefon ekleyin'}" onclick="birebirWhatsapp(${o.no})">📱 WA</button>
               </div>
             </td>
           </tr>`;
