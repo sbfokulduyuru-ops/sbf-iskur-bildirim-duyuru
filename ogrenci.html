@@ -6,19 +6,33 @@
   <title>SBF İŞKUR Öğrenci Bildirim Paneli</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0b4f8a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.oneSignalHazir = false;
+
     OneSignalDeferred.push(async function(OneSignal) {
       await OneSignal.init({
         appId: "c69fa324-cb8d-4bcc-abb9-8c234dc3d793",
         serviceWorkerParam: { scope: "/sbf-iskur-bildirim-duyuru/" },
         serviceWorkerPath: "/sbf-iskur-bildirim-duyuru/OneSignalSDKWorker.js",
-        notifyButton: { enable: false }
+        notifyButton: { enable: false },
+        allowLocalhostAsSecureOrigin: true
       });
+      window.oneSignalHazir = true;
+
       const kayitliNo = localStorage.getItem("sbf_secili_no");
       if (kayitliNo) {
         await OneSignal.login(String(kayitliNo));
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          try { await OneSignal.User.PushSubscription.optIn(); } catch (e) {}
+        }
+      }
+      if (typeof window.bildirimDurumunuGuncelle === "function") {
+        window.bildirimDurumunuGuncelle();
       }
     });
 
@@ -27,7 +41,13 @@
         localStorage.setItem("sbf_secili_no", String(ogrenciNo));
         window.OneSignalDeferred.push(async function(OneSignal) {
           await OneSignal.login(String(ogrenciNo));
-          await OneSignal.Notifications.requestPermission();
+          const izin = await OneSignal.Notifications.requestPermission();
+          if (izin || (typeof Notification !== "undefined" && Notification.permission === "granted")) {
+            try { await OneSignal.User.PushSubscription.optIn(); } catch (e) {}
+          }
+          if (typeof window.bildirimDurumunuGuncelle === "function") {
+            window.bildirimDurumunuGuncelle();
+          }
         });
       } catch (e) {
         console.log("OneSignal bağlantı hatası:", e);
@@ -46,6 +66,17 @@
     }
     .ust-baslik h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
     .ust-baslik p { margin: 5px 0 0; font-size: 12.5px; color: #dbeafe; }
+
+    .pwa-banner {
+      display: none; background: #0f172a; color: #fff; border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 12px; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+    }
+    .pwa-banner span { font-size: 13px; line-height: 1.35; }
+    .pwa-yukle-btn {
+      background: #22c55e; color: #fff; border: none; padding: 8px 13px;
+      border-radius: 9px; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
 
     .kart {
       background: #fff; border-radius: 16px; padding: 16px;
@@ -80,7 +111,7 @@
 
     .secili-ust {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 12px;
     }
     .geri-btn {
       background: #e2e8f0; color: #1e293b; border: none; padding: 8px 12px;
@@ -91,12 +122,23 @@
 
     .bildirim-banner {
       background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
-      padding: 10px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 12px;
+      padding: 10px 12px; border-radius: 12px; font-size: 12.5px; margin-bottom: 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .bildirim-banner.aktif {
+      background: #f0fdf4; border-color: #bbf7d0; color: #166534;
+    }
+    .bildirim-banner.engelli {
+      background: #fef2f2; border-color: #fecaca; color: #991b1b;
     }
     .bildirim-ac-btn {
       background: #0b4f8a; color: #fff; border: none; padding: 7px 11px;
       border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    .pil-ipucu {
+      font-size: 11.5px; color: #475569; background: #f8fafc; border: 1px dashed #cbd5e1;
+      border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; line-height: 1.4;
     }
 
     .not-kutu {
@@ -153,6 +195,12 @@
       <p>Tek Dokunuşla Hızlı Durum & Duyuru Ekranı</p>
     </div>
 
+    <!-- Uygulama Olarak Yükle (PWA) Banner -->
+    <div id="pwaBanner" class="pwa-banner">
+      <span>📲 <strong>Uygulama olarak yükleyin:</strong> Ekran kapalıyken bildirimler daha hızlı düşer.</span>
+      <button type="button" class="pwa-yukle-btn" onclick="pwaYukle()">Yükle</button>
+    </div>
+
     <!-- 1. EKRAN: ÖĞRENCİ SEÇİM LİSTESİ -->
     <div id="secimEkrani" class="kart">
       <input type="text" id="aramaInput" class="arama-input" placeholder="🔍 İsminizi veya numaranızı yazın..." oninput="listeyiCiz()">
@@ -169,8 +217,12 @@
       </div>
 
       <div class="bildirim-banner" id="bildirimBanner">
-        <span>🔔 Duyurular telefonunuza gelsin mi?</span>
-        <button type="button" class="bildirim-ac-btn" onclick="bildirimIzniIste()">İzin Ver</button>
+        <span id="bildirimDurumYazi">🔔 Duyurular telefonunuza gelsin mi?</span>
+        <button type="button" class="bildirim-ac-btn" id="bildirimBtn" onclick="bildirimIzniIste()">İzin Ver</button>
+      </div>
+
+      <div class="pil-ipucu">
+        💡 <strong>İpucu:</strong> Ekran kapalıyken bildirim gelmiyorsa telefonun <em>Ayarlar → Uygulamalar → Chrome → Pil</em> bölümünden <strong>Kısıtlanmamış</strong> seçin.
       </div>
 
       <div class="not-kutu" id="notKutu">
@@ -213,13 +265,69 @@
     let aktifNotDinleyici = null;
     let aktifDurumDinleyici = null;
     let mevcutNot = null;
+    let sonGorulenNotId = null;
+    let deferredPrompt = null;
+
+    // PWA Ana Ekrana Ekle desteği
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("pwaBanner").style.display = "flex";
+    });
+    window.pwaYukle = async function() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("pwaBanner").style.display = "none";
+    };
+
+    window.bildirimDurumunuGuncelle = function() {
+      const banner = document.getElementById("bildirimBanner");
+      const yazi = document.getElementById("bildirimDurumYazi");
+      const btn = document.getElementById("bildirimBtn");
+      if (typeof Notification === "undefined") {
+        banner.style.display = "none";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        banner.className = "bildirim-banner aktif";
+        yazi.textContent = "✅ Telefon bildirimleri aktif";
+        btn.style.display = "none";
+      } else if (Notification.permission === "denied") {
+        banner.className = "bildirim-banner engelli";
+        yazi.textContent = "⚠️ Bildirim engelli. Tarayıcı kilidinden izin verin.";
+        btn.style.display = "none";
+      } else {
+        banner.className = "bildirim-banner";
+        yazi.textContent = "🔔 Duyurular telefonunuza gelsin mi?";
+        btn.style.display = "inline-block";
+      }
+      banner.style.display = "flex";
+    };
+
+    // Uygulama açıkken gelen yeni not için yerel bildirim + titreşim fallback'i
+    function yerelBildirimGoster(baslik, mesaj) {
+      try {
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        if (typeof Notification !== "undefined" && Notification.permission === "granted" && "serviceWorker" in navigator) {
+          navigator.serviceWorker.ready.then((reg) => {
+            reg.showNotification(baslik, {
+              body: mesaj,
+              tag: "sbf-iskur-not",
+              renotify: true,
+              vibrate: [200, 100, 200]
+            });
+          });
+        }
+      } catch (e) {}
+    }
 
     // Öğrenci listesini canlı çek
     onValue(ref(db, "ogrenciler"), (snapshot) => {
       ogrenciHarita = snapshot.val() || {};
       listeyiCiz();
 
-      // Daha önce seçilmiş öğrenci varsa otomatik aç
       const kayitliNo = localStorage.getItem("sbf_secili_no");
       if (kayitliNo && ogrenciHarita[kayitliNo] && !seciliOgrenci) {
         ogrenciSec(Number(kayitliNo), false);
@@ -271,12 +379,7 @@
         });
       }
 
-      // Bildirim izni zaten açıksa banner'ı gizle
-      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-        document.getElementById("bildirimBanner").style.display = "none";
-      } else {
-        document.getElementById("bildirimBanner").style.display = "flex";
-      }
+      window.bildirimDurumunuGuncelle();
 
       // Seçili öğrencinin notunu dinle
       if (aktifNotDinleyici) aktifNotDinleyici();
@@ -293,6 +396,10 @@
           } else {
             okunduBtn.disabled = false;
             okunduBtn.textContent = "✅ Okudum, Onayla";
+            if (mevcutNot.id && sonGorulenNotId !== mevcutNot.id) {
+              sonGorulenNotId = mevcutNot.id;
+              yerelBildirimGoster("📢 SBF İŞKUR Notunuz Var", mevcutNot.metin);
+            }
           }
           notKutu.style.display = "block";
         } else {
@@ -327,11 +434,7 @@
       if (window.oneSignalOgrenciBagla) {
         window.oneSignalOgrenciBagla(seciliOgrenci.no);
       }
-      setTimeout(() => {
-        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-          document.getElementById("bildirimBanner").style.display = "none";
-        }
-      }, 1500);
+      setTimeout(() => window.bildirimDurumunuGuncelle(), 1500);
     };
 
     window.notuOkunduYap = function() {
