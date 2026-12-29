@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SBF İŞKUR BİLDİRİM & DUYURU PANELİ</title>
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-    body { margin: 0; min-height: 100vh; background: #f1f5f9; color: #1e293b; }
+    *, *::before, *::after { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif !important; }
+    html, body { margin: 0; min-height: 100vh; background: #f1f5f9; color: #1e293b; font-family: Arial, Helvetica, sans-serif !important; }
 
     #loginEkrani {
       position: fixed; inset: 0;
@@ -143,10 +143,11 @@
     .rozet.Çıkış { background: #e2e8f0; color: #334155; }
     .rozet.Bekliyor { background: #f1f5f9; color: #64748b; }
 
-    .yer-hucre-flex { display: inline-flex; align-items: center; gap: 6px; }
+    .yer-hucre-flex { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .gecmis-tetik { cursor: pointer; }
 
     .gecmis-tooltip {
-      display: none; position: fixed; z-index: 2000; width: 340px; max-height: 360px;
+      display: none; position: fixed; z-index: 2000; width: 350px; max-height: 360px;
       overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22); padding: 0; font-size: 12px;
       color: #1e293b; pointer-events: auto;
@@ -175,10 +176,14 @@
     }
     .cop-btn:hover { color: #dc2626; background: #fee2e2; }
 
-    .not-hucre { font-size: 12px; color: #713f12; max-width: 240px; }
-    .not-satir-flex { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .not-hucre { font-size: 12px; color: #713f12; min-width: 220px; max-width: 290px; }
+    .not-satir-flex { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; cursor: pointer; }
     .not-okundu-evet { color: #15803d; font-weight: 700; font-size: 11px; }
     .not-okundu-hayir { color: #b91c1c; font-weight: 700; font-size: 11px; }
+    .ogrenci-cevap {
+      margin-top: 5px; padding: 5px 8px; background: #eff6ff; border-left: 3px solid #2563eb;
+      border-radius: 4px; color: #1e3a8a; font-size: 12px; line-height: 1.35; word-break: break-word;
+    }
 
     .islem-grubu { display: flex; gap: 5px; justify-content: flex-end; flex-wrap: nowrap; }
     .tekil-btn {
@@ -250,7 +255,7 @@
           </div>
         </div>
         <button class="cikis-btn" style="background:#0284c7;" onclick="onesignalKeyAyarla()" title="OneSignal REST API Key'i tarayıcıda kaydet">🔑 Push Anahtarı</button>
-        <button class="cikis-btn" style="background:#b91c1c;" onclick="tumMesajlariSil()" title="Tüm öğrencilerin not ve güncel durum/yer bildirimlerini temizle">🗑️ Tüm Mesajları Sil</button>
+        <button class="cikis-btn" style="background:#b91c1c;" onclick="tumMesajlariSil()" title="Tüm öğrencilerin not, güncel durum/yer ve geçmiş bildirimlerini temizle">🗑️ Tüm Mesajları Sil</button>
         <button class="cikis-btn" style="background:#0f766e;" onclick="telefonlariYukle()" title="45 öğrencinin telefon numaralarını veritabanına aktar">📞 Telefonları Yükle</button>
         <button class="cikis-btn" style="background:#7c3aed;" onclick="kisiModalAc(null)">➕ Yeni Kişi Ekle</button>
         <button class="cikis-btn" style="background:#2563eb;" onclick="anaSayfayaDon()">🏠 Ana Sayfa</button>
@@ -296,7 +301,7 @@
     </div>
 
     <input type="file" id="fotoSecInput" accept="image/*" style="display:none;" onchange="fotoYuklendi(event)">
-    <div class="footer">© 2026 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.</div>
+    <div class="footer">© 2027 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.</div>
   </div>
 
   <div id="gecmisTooltip" class="gecmis-tooltip"
@@ -337,7 +342,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set, push, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const FIREBASE_DB_URL = "https://sbf-iskur-bildirim-duyuru-default-rtdb.europe-west1.firebasedatabase.app";
     const OGRENCI_SAYFA_URL = "https://sbfokulduyuru-ops.github.io/sbf-iskur-bildirim-duyuru/ogrenci.html";
@@ -473,8 +478,8 @@
     let fotoHarita = {};
     try { fotoHarita = JSON.parse(localStorage.getItem("sbf_ogrenci_fotolar") || "{}"); } catch (e) {}
 
-    let ogrenciHarita = {}, canliHarita = {}, notHarita = {}, gecmisHarita = {}, oncekiDurumImzasi = {};
-    let aktifFotoNo = null, duzenlenenNo = null, aktifTooltipNo = null, aktifTooltipEl = null;
+    let ogrenciHarita = {}, canliHarita = {}, notHarita = {}, notGecmisHarita = {}, gecmisHarita = {}, oncekiDurumImzasi = {};
+    let aktifFotoNo = null, duzenlenenNo = null, aktifTooltipNo = null, aktifTooltipEl = null, aktifNotTooltipNo = null, aktifNotTooltipEl = null;
     let bildirimGecmisi = [], okunmamisSayisi = 0, ilkYukleme = true, aktifFiltre = "HEPSI", dinlemeBasladi = false;
 
     window.tooltipUzerinde = false;
@@ -501,6 +506,17 @@
         .catch(err => alert("❌ Silinemedi: " + err.message));
     };
 
+    window.notGecmisKayitSil = function(no, key) {
+      if (!confirm("Bu geçmiş yazışmayı kalıcı olarak silmek istiyor musunuz?")) return;
+      remove(ref(db, `notGecmisi/${no}/${key}`))
+        .then(() => {
+          if (notGecmisHarita[String(no)]) delete notGecmisHarita[String(no)][key];
+          ekranaCiz();
+          if (aktifNotTooltipEl && aktifNotTooltipNo === no) notGoster(aktifNotTooltipEl, no);
+        })
+        .catch(err => alert("❌ Silinemedi: " + err.message));
+    };
+
     window.durumSil = function(no) {
       if (!confirm("Bu öğrencinin güncel durum ve yer bilgisini silmek istiyor musunuz?")) return;
       remove(ref(db, `durumlar/${no}`))
@@ -508,19 +524,93 @@
     };
 
     window.notSil = function(no) {
-      if (!confirm("Bu öğrenciye ait son not/mesajı silmek istiyor musunuz?")) return;
-      remove(ref(db, `notlar/${no}`))
+      if (!confirm("Bu öğrenciye ait son not/mesajı ve kayıtlı geçmişini silmek istiyor musunuz?")) return;
+      Promise.all([
+        remove(ref(db, `notlar/${no}`)),
+        remove(ref(db, `notGecmisi/${no}`))
+      ])
+        .then(() => {
+          delete notHarita[String(no)];
+          delete notGecmisHarita[String(no)];
+          document.getElementById("gecmisTooltip").style.display = "none";
+          ekranaCiz();
+        })
         .catch(err => alert("❌ Silinemedi: " + err.message));
     };
 
     window.tumMesajlariSil = function() {
-      if (!confirm("⚠️ Tüm öğrencilerin not/mesajları VE güncel durum/yer bildirimleri silinecek. Onaylıyor musunuz?")) return;
+      if (!confirm("⚠️ Tüm öğrencilerin not/mesajları, güncel durum/yer bildirimleri VE bildirim geçmişi silinecek. Onaylıyor musunuz?")) return;
       Promise.all([
         remove(ref(db, "notlar")),
-        remove(ref(db, "durumlar"))
+        remove(ref(db, "durumlar")),
+        remove(ref(db, "gecmis")),
+        remove(ref(db, "notGecmisi"))
       ])
-        .then(() => alert("✅ Tüm mesajlar ve güncel durum/yer bildirimleri temizlendi."))
+        .then(() => {
+          notHarita = {};
+          notGecmisHarita = {};
+          gecmisHarita = {};
+          canliHarita = {};
+          oncekiDurumImzasi = {};
+          document.getElementById("gecmisTooltip").style.display = "none";
+          ekranaCiz();
+          alert("✅ Tüm mesajlar ve bildirim geçmişi temizlendi.");
+        })
         .catch(err => alert("❌ Hata: " + err.message));
+    };
+
+    window.notGoster = function(el, no) {
+      if (gizleTimer) { clearTimeout(gizleTimer); gizleTimer = null; }
+      aktifNotTooltipEl = el;
+      aktifNotTooltipNo = no;
+      const kutu = document.getElementById("gecmisTooltip");
+      const kisi = ogrenciHarita[String(no)];
+      const ad = kisi ? kisi.ad : `Öğrenci ${no}`;
+      const n = notHarita[String(no)] || {};
+      const cevap = n.cevap || n.yanit || "";
+      const cevapSaat = n.cevapSaat || n.yanitSaat || "-";
+
+      const arsivObj = notGecmisHarita[String(no)] || {};
+      const arsivKayitlar = Object.entries(arsivObj)
+        .map(([k, v]) => ({ ...v, _key: k }))
+        .sort((a, b) => (b.zamanDamgasi || 0) - (a.zamanDamgasi || 0));
+
+      let icerik = `<div class="gt-baslik">💬 ${no} - ${ad} (Not & Yanıt Geçmişi)</div>`;
+      if (!n.metin && !cevap && arsivKayitlar.length === 0) {
+        icerik += `<div class="gt-bos">Henüz mesaj veya yanıt yok.</div>`;
+      } else {
+        if (n.metin || cevap) {
+          icerik += `<div class="gt-gun">📌 Güncel Yazışma</div>`;
+          if (n.metin) {
+            icerik += `<div class="gt-kayit"><div class="gt-kayit-metin"><span class="gt-saat">${n.saat || "-"}</span>📢 ${n.metin}</div></div>`;
+          }
+          if (cevap) {
+            icerik += `<div class="gt-kayit" style="background:#eff6ff;"><div class="gt-kayit-metin" style="color:#1e3a8a; font-weight:bold;"><span class="gt-saat">${cevapSaat}</span>↳ Yanıt: ${cevap}</div></div>`;
+          }
+        }
+        if (arsivKayitlar.length > 0) {
+          icerik += `<div class="gt-gun">🕒 Kayıtlı Geçmiş (${arsivKayitlar.length})</div>`;
+          arsivKayitlar.forEach(k => {
+            const turEtiketi = k.tur === "yanit" ? "↳ Yanıt" : "📢 Not";
+            const stil = k.tur === "yanit" ? ' style="background:#eff6ff; color:#1e3a8a;"' : "";
+            icerik += `<div class="gt-kayit"${stil}>
+              <div class="gt-kayit-metin"><span class="gt-saat">${k.tarih ? k.tarih + " " : ""}${k.saat || "-"}</span><strong>${turEtiketi}:</strong> ${k.metin || ""}</div>
+              <button type="button" class="cop-btn" title="Bu yazışmayı sil" onclick="notGecmisKayitSil(${no}, '${k._key}')">🗑️</button>
+            </div>`;
+          });
+        }
+      }
+
+      kutu.innerHTML = icerik;
+      kutu.style.display = "block";
+
+      const rect = el.getBoundingClientRect();
+      let left = rect.left;
+      let top = rect.bottom + 6;
+      if (left + 350 > window.innerWidth - 10) left = window.innerWidth - 360;
+      if (top + 360 > window.innerHeight - 10) top = Math.max(10, rect.top - Math.min(kutu.offsetHeight, 360) - 6);
+      kutu.style.left = Math.max(10, left) + "px";
+      kutu.style.top = top + "px";
     };
 
     window.gecmisGoster = function(el, no) {
@@ -573,7 +663,7 @@
       const rect = el.getBoundingClientRect();
       let left = rect.left;
       let top = rect.bottom + 6;
-      if (left + 340 > window.innerWidth - 10) left = window.innerWidth - 350;
+      if (left + 350 > window.innerWidth - 10) left = window.innerWidth - 360;
       if (top + 360 > window.innerHeight - 10) top = Math.max(10, rect.top - Math.min(kutu.offsetHeight, 360) - 6);
       kutu.style.left = Math.max(10, left) + "px";
       kutu.style.top = top + "px";
@@ -656,6 +746,11 @@
 
       onValue(ref(db, "gecmis"), (snapshot) => {
         gecmisHarita = snapshot.val() || {};
+      });
+
+      onValue(ref(db, "notGecmisi"), (snapshot) => {
+        notGecmisHarita = snapshot.val() || {};
+        ekranaCiz();
       });
 
       onValue(ref(db, "notlar"), (snapshot) => {
@@ -841,12 +936,17 @@
     window.tekilNotGonder = async function(no, ad) {
       const not = prompt(`${no} - ${ad} adlı öğrenciye gönderilecek notu yazın:`);
       if (not === null || !not.trim()) return;
-      const saatStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      const simdi = new Date();
+      const saatStr = simdi.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      const tarihStr = simdi.toLocaleDateString("tr-TR");
       const id = String(Date.now());
 
       try {
         await set(ref(db, `notlar/${no}`), {
           id: id, metin: not.trim(), saat: saatStr, okundu: "Hayır"
+        });
+        await push(ref(db, `notGecmisi/${no}`), {
+          tur: "not", metin: not.trim(), saat: saatStr, tarih: tarihStr, zamanDamgasi: Date.now()
         });
         const pushRes = await oneSignalPushGonder("📢 SBF İŞKUR Notunuz Var", not.trim(), no);
         if (pushRes.ok) {
@@ -867,7 +967,9 @@
       const durumEl = document.getElementById("topluDurum");
       if (!not) { input.focus(); return; }
       durumEl.style.color = "#0b4f8a"; durumEl.textContent = "Gönderiliyor...";
-      const saatStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      const simdi = new Date();
+      const saatStr = simdi.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      const tarihStr = simdi.toLocaleDateString("tr-TR");
       const id = String(Date.now());
 
       const guncellemeler = {};
@@ -875,6 +977,10 @@
         if (!o || o.no === undefined) return;
         guncellemeler[`notlar/${o.no}`] = {
           id: id, metin: not, saat: saatStr, okundu: "Hayır"
+        };
+        const arsivKey = push(ref(db, `notGecmisi/${o.no}`)).key;
+        guncellemeler[`notGecmisi/${o.no}/${arsivKey}`] = {
+          tur: "not", metin: not, saat: saatStr, tarih: tarihStr, zamanDamgasi: Date.now()
         };
       });
 
@@ -923,7 +1029,9 @@
             saat: g ? g.saat : "-",
             adminNot: n.metin || "",
             notSaat: n.saat || "",
-            notOkundu: n.okundu || ""
+            notOkundu: n.okundu || "",
+            cevap: n.cevap || n.yanit || "",
+            cevapSaat: n.cevapSaat || n.yanitSaat || ""
           };
         });
 
@@ -943,7 +1051,7 @@
 
       const suzulmus = birlesik.filter(o =>
         (aktifFiltre === "HEPSI" || o.durum === aktifFiltre) &&
-        `${o.no} ${o.ad} ${o.tel} ${o.yer} ${o.detay} ${o.durum}`.toLocaleLowerCase("tr-TR").includes(arama)
+        `${o.no} ${o.ad} ${o.tel} ${o.yer} ${o.detay} ${o.durum} ${o.cevap}`.toLocaleLowerCase("tr-TR").includes(arama)
       );
 
       if (suzulmus.length === 0) {
@@ -958,23 +1066,40 @@
         const telVarMi = waNumaraTemizle(o.tel) !== "";
 
         const yerHtml = o.yer && o.yer !== "-"
-          ? `<div class="yer-hucre-flex">
+          ? `<div class="yer-hucre-flex" onmouseenter="gecmisGoster(this, ${o.no})" onmouseleave="gecmisGizle()">
                <span>${o.yer}</span>
-               <button type="button" class="cop-btn" title="Bu durum/yer bilgisini sil" onclick="durumSil(${o.no})">🗑️</button>
+               <button type="button" class="cop-btn" title="Bu durum/yer bilgisini sil" onclick="event.stopPropagation(); durumSil(${o.no})">🗑️</button>
              </div>`
-          : "—";
+          : `<span class="gecmis-tetik" onmouseenter="gecmisGoster(this, ${o.no})" onmouseleave="gecmisGizle()">—</span>`;
 
-        const notHtml = o.adminNot
-          ? `<div class="not-satir-flex">
-               <div>
-                 <div>${o.adminNot} <span style="color:#64748b;">(${o.notSaat || "-"})</span></div>
-                 <span class="${String(o.notOkundu).startsWith('Evet') ? 'not-okundu-evet' : 'not-okundu-hayir'}">
+        const detayHtml = o.detay !== "-"
+          ? `<span class="gecmis-tetik" onmouseenter="gecmisGoster(this, ${o.no})" onmouseleave="gecmisGizle()">${o.detay}</span>`
+          : `<span class="gecmis-tetik" onmouseenter="gecmisGoster(this, ${o.no})" onmouseleave="gecmisGizle()">—</span>`;
+
+        const saatHtml = o.saat !== "-"
+          ? `<span class="gecmis-tetik" onmouseenter="gecmisGoster(this, ${o.no})" onmouseleave="gecmisGizle()">${o.saat}</span>`
+          : `<span class="gecmis-tetik" onmouseenter="gecmisGoster(this, ${o.no})" onmouseleave="gecmisGizle()">—</span>`;
+
+        const cevapHtml = o.cevap
+          ? `<div class="ogrenci-cevap"><strong>↳ Yanıt:</strong> ${o.cevap} <span style="color:#64748b;">(${o.cevapSaat || "-"})</span></div>`
+          : "";
+
+        const arsivVarMi = Object.keys(notGecmisHarita[String(o.no)] || {}).length > 0;
+
+        const notHtml = (o.adminNot || o.cevap || arsivVarMi)
+          ? `<div class="not-satir-flex"
+                  onmouseenter="notGoster(this, ${o.no})"
+                  onmouseleave="gecmisGizle()">
+               <div style="flex:1; min-width:0;">
+                 ${o.adminNot ? `<div>${o.adminNot} <span style="color:#64748b;">(${o.notSaat || "-"})</span></div>` : ""}
+                 ${o.adminNot ? `<span class="${String(o.notOkundu).startsWith('Evet') ? 'not-okundu-evet' : 'not-okundu-hayir'}">
                    ${String(o.notOkundu).startsWith('Evet') ? '✅ Okundu ' + o.notOkundu.replace('Evet ', '') : '⏳ Okunmadı'}
-                 </span>
+                 </span>` : ""}
+                 ${cevapHtml}
                </div>
-               <button type="button" class="cop-btn" title="Bu notu sil" onclick="notSil(${o.no})">🗑️</button>
+               <button type="button" class="cop-btn" title="Bu notu ve geçmişini sil" onclick="event.stopPropagation(); notSil(${o.no})">🗑️</button>
              </div>`
-          : `<span style="color:#94a3b8;">—</span>`;
+          : `<span class="gecmis-tetik" style="color:#94a3b8;" onmouseenter="notGoster(this, ${o.no})" onmouseleave="gecmisGizle()">—</span>`;
 
         return `
           <tr>
@@ -995,8 +1120,8 @@
                     onmouseleave="gecmisGizle()">${o.durum}</span>
             </td>
             <td>${yerHtml}</td>
-            <td>${o.detay !== "-" ? o.detay : "—"}</td>
-            <td style="white-space:nowrap; color:#64748b;">${o.saat !== "-" ? o.saat : "—"}</td>
+            <td>${detayHtml}</td>
+            <td style="white-space:nowrap; color:#64748b;">${saatHtml}</td>
             <td class="not-hucre">${notHtml}</td>
             <td style="text-align:right;">
               <div class="islem-grubu">
